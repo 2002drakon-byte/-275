@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лекция 4 — UI-анимация и микровзаимодействия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style data-course-style="style.css">
+/* ============ 1. ПЕРЕМЕННЫЕ ============ */
+:root {
+  --bg:        #faf7f2;
+  --surface:   #ffffff;
+  --ink:       #1e1b2e;
+  --muted:     #6b6880;
+  --accent:    #ff6b4a;
+  --accent-2:  #5b4bdb;
+  --accent-3:  #16b8a6;
+  --line:      #e8e3da;
+  --grad-hero:   linear-gradient(135deg, #5b4bdb 0%, #7b5cff 45%, #ff6b4a 100%);
+  --grad-accent: linear-gradient(135deg, #ff6b4a, #ff9a6b);
+  --font-head: "Unbounded", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --radius: 24px;
+}
+
+/* ============ 2. БАЗА ============ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; }
+a { color: inherit; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ============ 3. ШАПКА ГЛАВНОЙ ============ */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--grad-hero);
+  color: #fff;
+  padding: 96px 0 80px;
+}
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .55;
+  pointer-events: none;
+}
+.hero::before { width: 340px; height: 340px; background: #ffb37a; top: -120px; right: -80px; }
+.hero::after  { width: 260px; height: 260px; background: #6ad6c8; bottom: -100px; left: 10%; }
+.hero .container { position: relative; z-index: 1; }
+.hero__eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; opacity: .85; margin: 0; }
+.hero__title { font-size: clamp(2rem, 5vw, 3.2rem); margin: .3em 0; }
+.hero__lead { font-size: 1.15rem; max-width: 640px; opacity: .95; margin: 0; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+.hero__eyebrow, .hero__title, .hero__lead { animation: rise .7s ease both; }
+.hero__title { animation-delay: .1s; }
+.hero__lead  { animation-delay: .2s; }
+
+/* ============ 4. МОДУЛИ ============ */
+.module { margin: 64px 0; }
+.module__num {
+  display: inline-block;
+  background: var(--accent-3);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.module__title {
+  position: relative;
+  font-size: 1.6rem;
+  margin: .5em 0 .2em;
+  padding-left: 18px;
+}
+.module__title::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 6px; height: 1.1em;
+  border-radius: 999px;
+  background: var(--grad-accent);
+}
+.module__desc { color: var(--muted); margin: 0 0 24px; }
+
+/* ============ 5. КАРТОЧКИ ============ */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(30, 27, 46, .12);
+  border-color: var(--accent);
+}
+.card__num {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 1.8rem;
+  font-weight: 800;
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: transform .2s ease;
+}
+.card:hover .card__num { transform: translateX(4px); }
+.card__title { font-size: 1.1rem; margin: .3em 0 .5em; }
+.card__desc { color: var(--muted); font-size: .92rem; margin: 0; }
+
+/* ============ 6. СТРАНИЦА ЛЕКЦИИ ============ */
+.lec-head {
+  background: var(--grad-hero);
+  color: #fff;
+  padding: 56px 0 48px;
+}
+.crumbs a { color: #fff; opacity: .85; text-decoration: none; }
+.crumbs a:hover { opacity: 1; }
+.crumbs__sep { opacity: .5; margin: 0 8px; }
+.lec-head__num { text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; opacity: .8; margin: 24px 0 0; }
+.lec-head__title { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: .2em 0; }
+.lec-head__tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.lec-head__tags li { background: rgba(255,255,255,.15); padding: 4px 12px; border-radius: 999px; font-size: .82rem; }
+
+.lec { padding: 48px 24px; }
+.lec section { margin-bottom: 40px; }
+.lec h2 { font-size: 1.4rem; margin-bottom: .6em; }
+.lec h3 { font-size: 1.1rem; margin: 1.4em 0 .4em; color: var(--accent-2); }
+.lec p { margin: .6em 0; }
+.lec ul, .lec ol { padding-left: 1.4em; }
+.lec li { margin: .3em 0; }
+
+/* ============ 7. НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ ============ */
+.lec-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; }
+.lec-nav__link {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.lec-nav__link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 107, 74, .35); }
+.lec-nav__link.is-disabled { background: var(--line); color: var(--muted); pointer-events: none; }
+
+/* ============ 8. ФУТЕР ============ */
+.footer { padding: 32px 0; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); margin-top: 32px; }
+.footer p { margin: 0; }
+
+/* ============ 9. АНИМАЦИЯ ПОЯВЛЕНИЯ ============ */
+.reveal { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* ============ 10. АДАПТИВ ============ */
+@media (max-width: 900px) {
+  .hero { padding: 72px 0 56px; }
+  .module { margin: 48px 0; }
+  .module__title { font-size: 1.35rem; }
+}
+@media (max-width: 640px) {
+  .container { padding: 0 18px; }
+  .hero { padding: 56px 0 48px; }
+  .hero__title { font-size: 1.9rem; }
+  .hero__lead { font-size: 1rem; }
+  .cards { grid-template-columns: 1fr; gap: 14px; }
+  .card { padding: 20px; }
+  .lec { padding: 32px 18px; }
+  .lec-head { padding: 40px 0 32px; }
+  .lec-nav { flex-direction: column; }
+  .lec-nav__link { text-align: center; }
+}
+@media (max-width: 480px) {
+  .lec-head__tags { gap: 6px; }
+  .lec-head__tags li { font-size: .78rem; }
+}
+
+/* ============ 11. ДОСТУПНОСТЬ ============ */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero__eyebrow, .hero__title, .hero__lead { animation: none; }
+  .card, .card__num, .lec-nav__link { transition: none; }
+}
+</style>
+<style data-course-style="funnels.css">
+/* Interactive teaching tools. Uses the course's existing palette and typefaces. */
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+.fl-skip { position: absolute; top: -80px; left: 16px; z-index: 20; padding: 12px 20px; background: white; color: #33277d; border-radius: 12px; }
+.fl-skip:focus { top: 16px; }
+.fl-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.fl-nav a { text-decoration: none; font-size: 15px; font-weight: 600; padding: 8px 0; }
+.fl-nav a:hover { color: #5340c3; }
+.fl-nav .fl-nav__lab { margin-left: auto; color: #5340c3; }
+.fl-section { margin: 64px 0; scroll-margin-top: 24px; }
+.fl-section__head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.fl-section__head h2, .lec .fl-section__head h2 { font-size: clamp(1.35rem, 3vw, 2rem); margin: 8px 0 12px; letter-spacing: -.04em; }
+.fl-section__head p { margin: 0; max-width: 650px; color: #625e75; }
+.fl-kicker { display: block; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5340c3; }
+.fl-badge { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid #d6cfee; border-radius: 30px; padding: 8px 14px; color: #5340c3; font-size: 14px; }
+.fl-badge::before { content: ''; width: 7px; height: 7px; background: #0c8b7e; border-radius: 50%; }
+.fl-tools *, .fl-tools *::before, .fl-tools *::after { box-sizing: border-box; }
+.fl-tools button, .fl-tools input, .fl-tools select { font: inherit; }
+.fl-tools button { cursor: pointer; }
+.fl-tools button:focus-visible, .fl-tools input:focus-visible, .fl-tools select:focus-visible, .fl-link:focus-visible, .fl-nav a:focus-visible { outline: 3px solid #ff9a6b; outline-offset: 4px; }
+.fl-tools button:disabled { cursor: default; opacity: .5; }
+.fl-board { border-radius: 28px; overflow: hidden; background: #211b36; color: #fff; padding: 30px; position: relative; }
+.fl-board__top { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #ffffff24; }
+.fl-board__top p { margin: 0; color: #d3cde4; font-size: 14px; }
+.fl-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+.fl-switch button { background: transparent; color: #dad3ed; border: 1px solid #645a79; padding: 9px 14px; border-radius: 10px; font-size: 14px; min-height: 44px; }
+.fl-switch button[aria-pressed="true"] { background: #efeafa; color: #2b204b; border-color: #efeafa; font-weight: 700; }
+.fl-aida { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding-top: 28px; align-items: start; }
+.fl-funnel { display: grid; gap: 10px; justify-items: center; padding: 8px 0 0; }
+.fl-stage { --stage-color: #6a50da; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; border: 0; border-radius: 10px; color: white; background: transparent; min-height: 82px; width: var(--stage-width); padding: 13px 10px; isolation: isolate; transition: transform .2s ease; }
+.fl-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--stage-color); clip-path: polygon(0 0,100% 0,92% 100%,8% 100%); transition: filter .2s; }
+.fl-stage:nth-child(2) { --stage-color: #5747b3; }
+.fl-stage:nth-child(3) { --stage-color: #b83e28; }
+.fl-stage:nth-child(4) { --stage-color: #087c71; }
+.fl-stage:hover { transform: translateY(-2px); }
+.fl-stage[aria-pressed="true"]::before { filter: brightness(1.17); }
+.fl-stage[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 3px; }
+.fl-stage strong { font-size: 18px; font-weight: 700; }
+.fl-stage span { font-size: 14px; }
+.fl-stage__number { display: none; }
+.fl-funnel-note { color: #bdb4d0; text-align: center; font-size: 14px; margin: 18px 0 0; }
+.fl-detail { min-width: 0; }
+.fl-detail__eyebrow { color: #b9a5ff; font-weight: 600; font-size: 14px; }
+.fl-detail h3, .lec .fl-detail h3 { font-family: var(--font-body); font-size: 26px; line-height: 1.25; color: white; margin: 10px 0 12px; }
+.fl-detail p { color: #d3cde4; margin: 0 0 18px; }
+.fl-browser { border: 1px solid #6b5d86; border-radius: 14px; background: #f9f6ff; color: #281e3d; overflow: hidden; }
+.fl-browser__bar { background: #e8e1f4; padding: 9px 14px; display: flex; align-items: center; gap: 5px; }
+.fl-browser__bar i { width: 6px; height: 6px; border-radius: 50%; background: #8d7ca5; }
+.fl-browser__bar span { margin-left: 9px; color: #665475; font-size: 14px; }
+.fl-browser__body { padding: 22px; min-height: 150px; }
+.fl-browser__body strong { display: block; font-size: 21px; line-height: 1.3; }
+.fl-browser__body p { color: #665475; font-size: 15px; margin: 8px 0 16px; }
+.fl-mock-cta { display: inline-block; padding: 8px 13px; font-weight: 600; font-size: 14px; background: #5842c2; color: white; border-radius: 8px; }
+.fl-metric { display: flex; align-items: start; gap: 10px; padding-top: 18px; font-size: 14px; color: #d3cde4; }
+.fl-metric b { color: #8be5d2; font-weight: 600; }
+.fl-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 22px; }
+.fl-pager span { font-size: 14px; color: #c5bcd7; }
+.fl-next { border: 1px solid #8a7b9f; border-radius: 9px; padding: 10px 16px; min-height: 44px; background: transparent; color: white; font-size: 14px !important; }
+.fl-next:hover { background: #ffffff10; }
+.fl-path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.fl-path a { border: 1px solid var(--line); background: white; padding: 20px; border-radius: 16px; text-decoration: none; transition: border-color .2s, transform .2s; }
+.fl-path a:hover { border-color: var(--accent-2); transform: translateY(-3px); }
+.fl-path small { color: #635d76; font-size: 14px; }
+.fl-path strong { display: block; margin-top: 6px; font-size: 17px; }
+.fl-link { display: inline-flex; align-items: center; justify-content: center; background: #5944c6; color: white; border-radius: 12px; min-height: 46px; padding: 12px 20px; text-decoration: none; font-weight: 600; }
+.fl-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.fl-hero-actions .fl-link { background: white; color: #4936aa; }
+.fl-hero-actions .fl-link--ghost { color: white; background: #ffffff12; border: 1px solid #ffffff70; }
+.fl-lab-head { padding-bottom: 56px; }
+.fl-lab-head .hero__title { max-width: 850px; }
+.fl-panel { background: white; border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+.fl-sim-top { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 28px; }
+.fl-sim-top label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
+.fl-sim-top select { padding: 11px 38px 11px 14px; border: 1px solid #c9c2d5; border-radius: 10px; color: var(--ink); background: #faf8fd; max-width: 100%; }
+.fl-reset { padding: 11px 16px; min-height: 44px; background: transparent; color: #5340b8; border: 1px solid #c9c2d5; border-radius: 10px; font-size: 14px !important; }
+.fl-sim-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px; }
+.fl-control { display: block; margin: 0 0 25px; }
+.fl-control__label { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-weight: 600; }
+.fl-control output { color: #5841c5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl-control small { display: block; color: #686174; font-size: 14px; margin-top: 4px; }
+.fl-control input[type="number"] { width: 100%; padding: 12px 14px; border: 1px solid #c9c2d5; border-radius: 10px; margin-top: 10px; color: var(--ink); background: #faf8fd; }
+.fl-control input[type="range"] { accent-color: #674bd3; width: 100%; height: 30px; margin: 8px 0 0; cursor: pointer; }
+.fl-bars { display: grid; align-content: start; gap: 23px; padding: 22px; background: #f7f4fd; border-radius: 16px; }
+.fl-bar__label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.fl-bar__label span { color: #625873; font-size: 14px; }
+.fl-bar__label b { font-size: 21px; font-variant-numeric: tabular-nums; }
+.fl-bar__track { height: 18px; border-radius: 6px; background: #e8e1f3; overflow: hidden; }
+.fl-bar__fill { display: block; height: 100%; border-radius: inherit; width: var(--bar-width, 0%); background: #6850ce; transition: width .3s ease; }
+.fl-bar:nth-child(2) .fl-bar__fill { background: #8c6fe4; }
+.fl-bar:nth-child(3) .fl-bar__fill { background: #da623e; }
+.fl-bar:nth-child(4) .fl-bar__fill { background: #088675; }
+.fl-bar small { display: block; color: #6b5e7a; font-size: 14px; margin-top: 6px; }
+.fl-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.fl-result { background: #f7f4fd; border-radius: 14px; padding: 18px; }
+.fl-result:first-child { background: #e6f4f0; }
+.fl-result span { display: block; color: #625a73; font-size: 14px; }
+.fl-result strong { display: block; color: #3e2d88; font-size: clamp(24px, 3vw, 34px); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.fl-result:first-child strong { color: #086c5b; }
+.fl-insight { padding: 18px 20px; background: #fff2df; border-left: 3px solid #bc6e10; border-radius: 0 12px 12px 0; margin: 18px 0; }
+.fl-insight p { margin: 5px 0 0; font-size: 15px; }
+.fl-note { color: #6a6177; font-size: 14px; margin: 14px 0 0; }
+.fl-challenge { padding: 18px 20px; border: 1px dashed #b5a7d6; border-radius: 14px; margin-top: 18px; }
+.fl-challenge strong { display: block; font-size: 16px; }
+.fl-challenge p { margin: 5px 0; font-size: 15px; }
+.fl-challenge[data-complete="true"] { background: #e6f4f0; border-color: #088675; }
+.fl-journey__intro { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }
+.fl-avatar { width: 54px; height: 54px; border-radius: 50%; background: #ece5fa; color: #5540b2; display: grid; place-items: center; font-size: 21px; font-weight: 700; flex-shrink: 0; }
+.fl-journey__intro p { margin: 4px 0 0; font-size: 15px; color: #6a6177; }
+.fl-journey-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fl-journey-steps button { border: 1px solid #ded5ed; border-radius: 12px; padding: 16px 10px; text-align: left; color: #3d3157; background: #faf8fd; }
+.fl-journey-steps button[aria-pressed="true"] { background: #5944c6; color: white; border-color: #5944c6; }
+.fl-journey-steps span { display: block; font-size: 14px; opacity: .85; margin-bottom: 5px; }
+.fl-journey-steps b { font-size: 16px; }
+.fl-emotion { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; margin: 24px 0; }
+.fl-emotion span { color: #6a6177; font-size: 14px; }
+.fl-emotion svg { display: block; width: 100%; height: 100px; overflow: visible; }
+.fl-emotion circle { fill: #fff; stroke: #8c78c8; stroke-width: 3; transition: r .2s; }
+.fl-emotion circle.is-active { fill: #5944c6; r: 9; }
+.fl-journey-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; border-top: 1px solid var(--line); padding-top: 24px; }
+.fl-journey-detail span { color: #6a6177; font-size: 14px; }
+.fl-journey-detail h3, .lec .fl-journey-detail h3 { font-family: var(--font-body); font-size: 18px; line-height: 1.45; color: #3e3155; margin: 8px 0; }
+.fl-journey-detail p { margin: 0; color: #6a6177; font-size: 15px; }
+.fl-quiz { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+.fl-quiz h3, .lec .fl-quiz h3 { font-size: 18px; font-family: var(--font-body); margin: 0 0 12px; color: var(--ink); }
+.fl-quiz p { margin: 8px 0 16px; }
+.fl-answers { display: flex; flex-wrap: wrap; gap: 10px; }
+.fl-answers button { color: #4a3c6b; background: #f9f6ff; border: 1px solid #d4c8e8; border-radius: 10px; padding: 12px 16px; min-height: 44px; text-align: left; }
+.fl-answers button[aria-pressed="true"] { border: 2px solid #5944c6; padding: 11px 15px; }
+.fl-feedback { color: #4b3b71; font-size: 15px; min-height: 48px; margin-top: 16px !important; }
+.fl-feedback[data-correct="true"] { color: #096b59; }
+.fl-return { display: flex; flex-wrap: wrap; gap: 14px; margin: 40px 0; }
+.fl-return a { font-size: 15px; color: #5340b8; text-underline-offset: 4px; }
+.fl-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.fl-pop { animation: fl-in .25s ease both; }
+@keyframes fl-in { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .fl-aida, .fl-sim-grid { grid-template-columns: 1fr; gap: 28px; }
+  .fl-funnel { max-width: 460px; margin: auto; }
+  .fl-section__head { align-items: start; flex-direction: column; gap: 16px; }
+  .fl-board__top { align-items: start; flex-direction: column; gap: 14px; }
+  .fl-journey-detail { grid-template-columns: 1fr; gap: 18px; }
+  .fl-path { grid-template-columns: 1fr; gap: 10px; }
+  .fl-path a { padding: 16px 20px; }
+  .fl-nav .fl-nav__lab { margin-left: 0; }
+  .fl-results { gap: 8px; }
+  .fl-result { padding: 14px 12px; }
+}
+@media (max-width: 480px) {
+  .fl-section { margin: 40px 0; }
+  .fl-board, .fl-panel { padding: 20px 16px; border-radius: 20px; }
+  .fl-stage { min-height: 76px; }
+  .fl-stage strong { font-size: 16px; }
+  .fl-detail h3, .lec .fl-detail h3 { font-size: 23px; }
+  .fl-journey-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .fl-sim-top { flex-direction: column; gap: 12px; }
+  .fl-sim-top label { width: 100%; }
+  .fl-results { grid-template-columns: 1fr; }
+  .fl-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .fl-result span { max-width: 60%; }
+  .fl-bars { padding: 18px 14px; }
+  .fl-nav { gap: 4px 20px; }
+  .fl-emotion { grid-template-columns: 70px minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fl-tools *, .fl-path a { animation: none !important; transition: none !important; }
+}
+
+</style>
+
+<style data-course-style="lesson-labs.css">
+/* Lesson-specific, keyboard-accessible infographics and practice. */
+.lec-head__title { overflow-wrap: anywhere; hyphens: auto; }
+.hero__title, .module__title { overflow-wrap: anywhere; }
+.card { min-width: 0; overflow-wrap: anywhere; }
+.lec { overflow-wrap: anywhere; }
+.ll-achievement>div { min-width: 0; }
+.ll { margin: 48px 0; scroll-margin-top: 20px; }
+.ll *, .ll *::before, .ll *::after { box-sizing: border-box; }
+.ll button, .ll input { font: inherit; }
+.ll button { cursor: pointer; }
+.ll button:focus-visible, .ll a:focus-visible, .ll input:focus-visible { outline: 3px solid #e07733; outline-offset: 4px; }
+.ll [hidden] { display: none !important; }
+.ll-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px; }
+.ll-eyebrow { color: #5944b8; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ll-heading h2, .lec .ll-heading h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); margin: 10px 0 0; line-height: 1.35; }
+.ll-reward { color: #4a3b6d; font-size: 14px; border: 1px solid #d5cae7; border-radius: 30px; padding: 8px 14px; white-space: nowrap; }
+.ll-explorer { display: grid; grid-template-columns: minmax(210px,.7fr) minmax(0,1.3fr); background: white; border: 1px solid #e2dce9; border-radius: 24px; overflow: hidden; }
+.ll-explorer-nav { padding: 26px; background: #f0eaf8; }
+.ll-explorer-nav>p { font-size: 15px; color: #655975; margin: 0 0 20px; }
+.ll-explorer-nav>a { color: #4d359e; font-size: 14px; text-underline-offset: 4px; }
+.ll-steps { display: grid; gap: 10px; }
+.ll-steps button { display: flex; align-items: center; gap: 12px; min-height: 54px; text-align: left; padding: 12px 14px; color: #514266; background: white; border: 1px solid #d9cee9; border-radius: 12px; font-weight: 600; }
+.ll-steps button>span { font-size: 14px; opacity: .8; font-variant-numeric: tabular-nums; }
+.ll-steps button>i { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor; flex-shrink: 0; }
+.ll-steps button.is-visited>i { background: currentColor; }
+.ll-steps button[aria-pressed="true"] { background: #5944c6; color: white; border-color: #5944c6; box-shadow: 0 6px 16px #5944c622; }
+.ll-explorer-nav .ll-explored { margin: 20px 0 10px; font-size: 14px; }
+.ll-explorer-body { min-width: 0; }
+.ll-canvas { min-height: 380px; padding: 24px; background: radial-gradient(circle at 1px 1px,#d8d1e4 1px,transparent 1px) 0 0 / 18px 18px,#fcfaff; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; overflow: hidden; }
+.ll-canvas-label { font-size: 14px; color: #665676; text-align: center; }
+.ll-explanation { padding: 24px 28px; border-top: 1px solid #e5dfed; min-height: 170px; }
+.ll-explanation h3, .lec .ll-explanation h3 { font-family: var(--font-body); font-size: 20px; color: #34284b; margin: 0 0 10px; }
+.ll-explanation p { color: #62566f; margin: 0; font-size: 16px; }
+.ll-code { margin: 0; padding: 16px; border-radius: 12px; background: #241d36; color: #e4d8ff; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ll-demo-center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 200px; gap: 18px; }
+.ll-demo-center p { margin: 0; text-align: center; color: #62566f; }
+.ll-demo-button { display: inline-block; background: #6047ca; color: white; border-radius: 9px; padding: 12px 18px; font-size: 15px; font-weight: 600; text-align: center; }
+.ll-state-orbit { width: 74px; height: 74px; border: 2px dashed #b29ed9; border-radius: 50%; display: grid; place-items: center; color: #645088; }
+.ll-state-orbit span { font-size: 26px; font-weight: 700; }
+.ll-demo-button.state-1 { background: #655c76; }
+.ll-demo-button.state-2 { background: #087c68; }
+.ll-tooltip { padding: 14px; background: #eee6fa; border-left: 3px solid #7352be; color: #503c6d; font-size: 15px; border-radius: 8px; }
+.ll-wire { position: relative; background: white; border: 2px solid #b8adc9; padding: 20px; border-radius: 12px; max-width: 400px; margin: auto; width: 100%; }
+.ll-wire-nav { display: flex; justify-content: space-between; padding-bottom: 18px; color: #726581; font-size: 14px; }
+.ll-wire>strong { display: block; font-size: 23px; color: #51455e; margin-bottom: 12px; }
+.ll-wire>i { display: block; width: 100%; height: 7px; background: #e3dee9; margin: 9px 0; border-radius: 3px; }
+.ll-wire>i:nth-of-type(3) { width: 65%; }
+.ll-wire-cards { display: flex; gap: 10px; margin: 16px 0; }
+.ll-wire-cards span { flex: 1; background: #eeeaf2; color: #746881; padding: 16px 6px; text-align: center; font-size: 14px; }
+.ll-wire-cta { display: block; width: fit-content; margin-left: auto; padding: 8px 16px; background: #5a4f68; color: white; border-radius: 6px; font-size: 14px; }
+.ll-focus-example { outline: 3px solid #be541a; outline-offset: 4px; }
+.ll-gaze { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ll-gaze path { fill: none; stroke: #c34f22; stroke-width: 6; stroke-linecap: round; opacity: .8; }
+.ll-layout-sample { position: relative; margin: auto; width: 100%; padding: 24px; border: 1px solid #d5c9e6; border-radius: 14px; background: white; transition: max-width .2s; }
+.ll-grid-guide { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12,1fr); gap: 5px; padding: 10px; pointer-events: none; opacity: .6; }
+.ll-grid-guide span { font-size: 0; background: #9c85d524; border-left: 1px solid #9c85d557; }
+.ll-layout-copy, .ll-mini-cards { position: relative; }
+.ll-layout-copy strong { font-size: 25px; color: #382450; line-height: 1.3; display: block; }
+.ll-layout-copy p { color: #726181; font-size: 15px; }
+.ll-mini-cards { display: flex; gap: 10px; margin-top: 20px; }
+.ll-mini-cards span { flex: 1; border-radius: 7px; padding: 14px 6px; text-align: center; background: #e9e1f3; color: #635078; }
+.layout-1 .ll-grid-guide, .layout-2 .ll-grid-guide, .layout-3 .ll-grid-guide { display: none; }
+.layout-2 { padding: 30px; }.layout-2 .ll-mini-cards { margin-top: 32px; }
+.layout-3 { max-width: 250px; }.layout-3 .ll-mini-cards { flex-direction: column; }
+.ll-type-sample { padding: 26px; border-radius: 16px; background: #fff; color: #33283f; border: 1px solid #dfd6e8; }
+.ll-type-sample>span:first-child { font-size: 14px; letter-spacing: .1em; color: #6943b0; }
+.ll-type-sample strong { font-size: 38px; line-height: 1.1; display: block; margin: 16px 0; letter-spacing: -.04em; }
+.ll-type-sample b { font-size: 18px; }.ll-type-sample p { font-size: 16px; line-height: 1.6; margin-bottom: 0; }
+.type-0 strong,.type-0 b,.type-0 p { font-size: 18px; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
+.type-3 { background: #292234; color: #eee6f6; border-color: #584a69; }.type-3>span:first-child { color: #c0a7f2; }
+.ll-swatch-row { display: flex; gap: 8px; margin-top: 20px; }.ll-swatch-row i { width: 25px; height: 25px; border-radius: 50%; border: 1px solid #9788ad; background: white; }.ll-swatch-row i:nth-child(2) { background: #33283f; }.ll-swatch-row i:nth-child(3) { background: #6943b0; }.type-3 .ll-swatch-row i:nth-child(3) { background: #c0a7f2; }
+.ll-vector { color: #6b4ecc; width: 200px; max-width: 100%; height: 160px; }
+.ll-pixels { display: grid; grid-template-columns: repeat(8,1fr); gap: 2px; width: 200px; max-width: 100%; }.ll-pixels span { aspect-ratio: 1; background: #7456bf; font-size: 0; }.ll-pixels span:nth-child(3n) { background: #d88f6d; }.ll-pixels span:nth-child(5n) { background: #bcade4; }
+.ll-kit { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }.ll-field { display: inline-block; padding: 12px 18px; border: 1px solid #b5a2ce; border-radius: 9px; color: #766385; background: white; }.ll-tag { color: #4c765f; background: #e2f4e9; padding: 6px 14px; border-radius: 30px; }
+.ll-system-map { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }.ll-system-map span { padding: 22px 10px; text-align: center; background: #eae2f6; border: 1px solid #cab9e5; border-radius: 12px; font-size: 15px; color: #533c76; }
+.ll-main-component { padding: 18px; color: white; background: #6c4ac4; border-radius: 12px; }.ll-instance-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }.ll-instance-row span { border: 2px dashed #a38bcf; padding: 14px; border-radius: 10px; color: #5b4081; }.ll-hover { background: #493296; }.ll-disabled { background: #d7d1df; color: #655d70; }
+.ll-auto { display: grid; justify-items: start; gap: 14px; width: 100%; }.ll-auto span { padding: 12px 18px; background: #e7def5; border: 1px solid #a68dcc; color: #503674; border-radius: 8px; }.ll-auto span:last-child { width: 100%; text-align: center; }
+.ll-semantic { display: grid; gap: 8px; }.ll-semantic>div { border: 1px solid #c8b7df; background: white; padding: 14px 18px; border-radius: 8px; color: #5e4d75; }.ll-semantic>div.is-highlighted { background: #5944c6; color: white; }.ll-semantic-inner { display: flex; gap: 10px; margin-top: 12px; }.ll-semantic-inner span { flex:1; padding: 16px 8px; border: 1px dashed currentColor; font-family: monospace; font-size: 14px; }
+.ll-box { display: flex; align-items: center; justify-content: center; min-height: 235px; color: #473059; font-size: 14px; text-align: center; }.ll-margin { padding: 16px; background: #f2dfcc; border: 1px dashed #b48355; max-width: 100%; }.ll-margin>span,.ll-border>span,.ll-padding>span { display: block; font-size: 14px; }.ll-border { width: 200px; max-width: 100%; border: 4px solid #b193ca; background: #d7c6ec; }.ll-padding { padding: 20px; background: #e5dcf2; }.ll-content { padding: 16px 2px; background: #5e48bb; color: white; overflow-wrap: anywhere; }.layer-0 .ll-content,.layer-1 .ll-padding,.layer-2 .ll-border,.layer-3 .ll-margin { outline: 3px solid #b95e21; outline-offset: 2px; }
+.ll-slider { font-size: 14px; color: #5b476e; }.ll-slider input { display: block; width: 100%; accent-color: #5944c6; height: 30px; }
+.ll-layout-play { height: 220px; display: flex; gap: 12px; border: 1px dashed #b29bcf; padding: 16px; border-radius: 12px; background: #f0e9fa; }.ll-layout-play span { min-width: 0; background: #7657c9; color: white; border-radius: 8px; padding: 14px; text-align: center; display: grid; place-items: center; }.flex-0 { align-items: flex-start; }.flex-1 { align-items: center; justify-content: center; }.flex-2,.flex-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }.flex-3 { grid-template-columns: 1fr 2fr 1fr; }
+.ll-devices { display: flex; min-height: 230px; justify-content: center; align-items: center; }.ll-device { width: 100%; border: 3px solid #5b496e; background: white; border-radius: 12px; padding: 12px; transition: max-width .25s; }.device-0 { max-width: 150px; }.device-1 { max-width: 280px; }.device-2 { max-width: 400px; }.device-3 { max-width: 100%; padding-inline: 8%; }.ll-device-top { width: 30px; height: 4px; margin: 0 auto 15px; background: #bfb0d1; border-radius: 3px; }.ll-device-title { font-size: 16px; font-weight: 700; color: #675479; margin-bottom: 12px; }.ll-device-grid { display: grid; gap: 7px; }.ll-device-grid span { padding: 8px; background: #e9ddf8; color: #624780; border-radius: 5px; text-align: center; font-size: 14px; }.device-1 .ll-device-grid { grid-template-columns: repeat(2,1fr); }.device-2 .ll-device-grid,.device-3 .ll-device-grid { grid-template-columns: repeat(3,1fr); }
+.ll-event-path { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }.ll-event-path span { border: 1px solid #c7b5e0; color: #614681; text-align: center; padding: 12px 8px; background: #f1eafa; border-radius: 8px; font-family: monospace; font-size: 14px; }.ll-event-path .is-highlighted { background: #6047c5; color: white; }.ll-event-demo { min-height: 140px; }
+.ll-decision { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 240px; justify-content: center; }.ll-decision-task { padding: 14px 18px; border: 1px solid #bca3d8; background: white; border-radius: 10px; }.ll-decision-line { width: 2px; height: 34px; background: #ab8dcf; }.ll-decision strong { font-size: 24px; color: #4f3780; background: #eaddf8; padding: 18px; border-radius: 12px; }.ll-decision p { color: #79618e; font-size: 15px; }
+.ll-pitch { padding: 28px; background: #2b2041; color: white; border-radius: 16px; }.ll-pitch>span { color: #c7afe8; font-size: 14px; }.ll-pitch strong { display: block; font-size: clamp(28px,4vw,42px); line-height: 1.2; margin: 24px 0; letter-spacing: -.04em; }.ll-pitch-rule { width: 60px; height: 4px; background: #f08a60; }.ll-pitch p { color: #d2bfed; font-size: 16px; }.ll-pitch-timeline { display: flex; flex-wrap: wrap; gap: 8px; }.ll-pitch-timeline span { padding: 8px 10px; background: #ece5f5; color: #756483; font-size: 14px; border-radius: 6px; }.ll-pitch-timeline .is-highlighted { color: white; background: #7354bb; }
+.ll-quest { padding: 28px; background: white; border: 1px solid #e2dce9; border-radius: 24px; margin-top: 22px; }
+.ll-quest-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }.ll-quest-top>span:last-child { color: #766780; font-size: 14px; }
+.ll-quest h3, .lec .ll-quest h3 { color: #382a48; font: 600 21px/1.5 var(--font-body); margin: 0 0 18px; }
+.ll-choices { display: grid; gap: 10px; }.ll-choices button { display: flex; align-items: center; gap: 14px; text-align: left; background: #fbf9fd; border: 1px solid #ded5e9; border-radius: 12px; padding: 14px 18px; color: #51415f; line-height: 1.5; }.ll-choices button>span { font-size: 14px; color: #725e8c; font-weight: 700; }.ll-choices button[aria-pressed="true"] { border: 2px solid #7652bd; padding: 13px 17px; background: #f0e9fa; }.ll-choices button:disabled { cursor: default; }.ll-choices button:disabled[aria-pressed="true"] { border-color: #19826b; background: #e9f5ee; }
+.ll-feedback { min-height: 48px; color: #6a5677; font-size: 15px; margin: 20px 0 !important; }.ll-feedback[data-correct="true"] { color: #0c725a; }.ll-feedback[data-correct="false"] { color: #994d16; }
+.ll-quest-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; }.ll-quest-bottom>a { color: #674a95; font-size: 14px; text-underline-offset: 4px; }
+.ll-primary, .ll-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; text-decoration: none; border: 1px solid #5944c6; color: white; background: #5944c6; padding: 12px 18px; font: 600 15px/1.4 var(--font-body); border-radius: 10px; cursor: pointer; }.ll-secondary { color: #5944c6; background: transparent; }
+.ll-save-note { font-size: 14px; color: #776681; }.ll-achievement { display: flex; align-items: center; gap: 24px; padding: 20px 0; }.ll-achievement svg { width: 80px; min-width: 70px; height: 80px; fill: #e6d9f9; stroke: #7852bb; stroke-width: 2px; }.ll-achievement .ll-check { fill: none; stroke: #4a3180; stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; }.ll-achievement span { color: #745a91; font-size: 14px; }.ll-achievement p { font-size: 15px; color: #6f5c80; }.ll-result-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ll-dashboard { display: grid; grid-template-columns: 1.3fr 1fr; gap: 36px; margin: 40px 0 16px; background: #eae3f6; border: 1px solid #d8cdeb; border-radius: 24px; padding: 32px; }.ll-dashboard h2 { font-size: clamp(22px,3vw,29px); line-height: 1.35; margin: 12px 0; color: #33234d; letter-spacing: -.03em; }.ll-dashboard p { color: #6a567d; font-size: 16px; }.ll-dashboard .ll-primary { margin-top: 8px; }.ll-scoreboard { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 18px; }.ll-scoreboard strong { font-size: 36px; color: #4d3380; display: block; line-height: 1.2; font-variant-numeric: tabular-nums; }.ll-scoreboard small { font-size: 17px; font-weight: 400; }.ll-scoreboard span { font-size: 14px; color: #6a567d; }.ll-scoreboard progress { grid-column: 1/-1; width: 100%; height: 10px; accent-color: #6243aa; border: 0; border-radius: 8px; overflow: hidden; }.ll-scoreboard progress::-webkit-progress-bar { background: #d6c9e8; }.ll-scoreboard progress::-webkit-progress-value { background: #6243aa; }.ll-scoreboard p { grid-column: 1/-1; font-size: 14px; margin: 0; }
+.ll-module-badges { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }.ll-module-badges>div { padding: 18px; border: 1px solid #e2d9ec; background: white; border-radius: 14px; }.ll-module-badges span { display: block; color: #796b86; font-size: 14px; margin-bottom: 5px; }.ll-module-badges strong { color: #5b476f; font-size: 15px; }.ll-module-badges .is-earned { background: #eaf5ee; border-color: #9acfb9; }.ll-card-status { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e9e1f0; display: block; font-size: 14px; color: #735a8e; }.ll-card-status.is-earned { color: #087460; }
+@media(max-width:760px) {
+ .ll-explorer { grid-template-columns: 1fr; }.ll-explorer-nav { padding: 20px; }.ll-steps { grid-template-columns: 1fr 1fr; }.ll-explorer-nav>p { margin-bottom: 14px; }.ll-heading { align-items: start; flex-direction: column; gap: 14px; }.ll-dashboard { grid-template-columns: 1fr; gap: 28px; }.ll-module-badges { grid-template-columns: 1fr 1fr; }.ll-canvas { min-height: 360px; }.ll-explanation { min-height: 0; }
+}
+@media(max-width:420px) {
+ .ll-steps button { font-size: 14px; padding: 12px 9px; gap: 7px; }.ll-explorer-nav { padding: 16px; }.ll-canvas { padding: 16px; }.ll-quest,.ll-explanation { padding: 20px 16px; }.ll-quest-bottom { flex-direction: column; align-items: stretch; }.ll-heading h2 { font-size: 23px; }.ll-quest-top { align-items: start; flex-direction: column; gap: 6px; }.ll-type-sample { padding: 20px; }.ll-type-sample strong { font-size: 32px; }.ll-system-map { grid-template-columns: 1fr; }.ll-system-map span { padding: 15px 10px; }.ll-semantic-inner { flex-direction: column; }.ll-dashboard { padding: 24px 18px; }.ll-module-badges { gap: 8px; }.ll-module-badges>div { padding: 14px 12px; }.ll-achievement { gap: 14px; }.ll-code { padding: 12px; font-size: 13px; }.ll-choices button { padding: 14px 12px; gap: 10px; }.ll-choices button[aria-pressed="true"] { padding: 13px 11px; }.ll-layout-sample { padding: 16px; }.ll-box { min-height: 210px; }
+}
+@media(prefers-reduced-motion:reduce) { .ll *, .ll *::before, .ll *::after { animation: none !important; transition: none !important; } }
+@media(max-width:760px) {
+ .ll-explorer { grid-template-columns: minmax(0,1fr); }
+ .ll-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .ll-explorer-nav { min-width: 0; }
+}
+@media(max-width:420px) {
+ .ll-steps button>span { display: none; }
+ .ll-steps button { min-width: 0; overflow-wrap: anywhere; }
+}
+
+</style>
+
+
+<meta name="course-build" content="standalone-20261217">
+</head>
+<body>
+<header class="lec-head">
+<div class="container">
+<nav class="crumbs"><a href="index.html">← Все лекции</a><span class="crumbs__sep">/</span><span>Модуль 1</span><span class="crumbs__sep">/</span><a href="funnel-lab.html">Интерактивный практикум</a></nav>
+<p class="lec-head__num">Лекция 04</p>
+<h1 class="lec-head__title">UI-анимация и микровзаимодействия как инструмент удержания</h1>
+<ul class="lec-head__tags"><li>Анимация</li><li>Онбординг</li><li>Подсказки</li><li>Геймификация</li></ul>
+</div>
+</header>
+<div class="container"><nav class="fl-nav" aria-label="Навигация по лекции"><a href="#lesson-lab">Инфографика и задания</a><a href="#lecture-theory">Теория</a><a href="#lecture-practice">Практика</a><a class="fl-nav__lab" href="index.html">Карта курса</a></nav></div>
+<main class="container lec">
+<section class="lec__goals reveal">
+<h2>Цели лекции</h2>
+<ul>
+<li>Понять, какие задачи решает анимация в рекламном продукте.</li>
+<li>Различать микровзаимодействия и декоративную анимацию.</li>
+<li>Освоить онбординг, подсказки и геймификацию.</li>
+<li>Научиться оценивать меру анимации.</li>
+</ul>
+</section>
+<section class="ll" id="lesson-lab" data-lesson-lab="4" data-path-prefix="" aria-label="Инфографика и задания к лекции 4"><h2>Исследуй тему и проверь решение</h2><p>Интерактивная инфографика и два задания основаны на этой лекции. За каждое верное решение — 10 баллов.</p><noscript><p>Для интерактивного примера включи JavaScript. Весь материал и задания для самостоятельной работы доступны ниже.</p></noscript></section>
+<section class="lec__theory reveal" id="lecture-theory">
+<h2>Теория</h2>
+
+<h3>1. Зачем нужна анимация в рекламе</h3>
+<p>Анимация в вебе — не украшение, а инструмент коммуникации. Она решает три задачи:</p>
+<ul>
+<li><strong>Удержание.</strong> Движение привлекает внимание и удерживает пользователя на странице. Умеренная анимация первого экрана повышает вовлечённость и глубину скролла.</li>
+<li><strong>Обучение.</strong> Онбординг, подсказки, пошаговые инструкции помогают пользователю понять, что делать. Анимация показывает связь между действием и результатом.</li>
+<li><strong>Обратная связь.</strong> Кнопка нажалась, форма отправилась, товар добавился в корзину — микровзаимодействия сообщают пользователю, что его действие принято.</li>
+</ul>
+<p>Анимация без задачи — декор. Декор утяжеляет страницу и отвлекает. Хорошая анимация незаметна, но делает интерфейс понятнее.</p>
+
+<h3>2. Микровзаимодействия</h3>
+<p>Микровзаимодействия — это короткие анимации-отклики на действие пользователя. Примеры: подсветка кнопки при наведении, «пульс» кнопки при клике, анимация загрузки, плавное появление уведомления, изменение иконки. Они:</p>
+<ul>
+<li>снижают тревожность (пользователь видит, что система работает);</li>
+<li>подсказывают, что элемент интерактивен;</li>
+<li>делают интерфейс «живым» и приятным;</li>
+<li>направляют внимание на важное.</li>
+</ul>
+<p>Правило: микровзаимодействие длится 100–300 мс. Дольше — воспринимается как тормоз.</p>
+
+<h3>3. Онбординг</h3>
+<p>Онбординг — это первый опыт пользователя в продукте: знакомство с интерфейсом, объяснение ключевых функций. В рекламных лендингах онбординг может быть в виде:</p>
+<ul>
+<li>короткой анимации-приветствия;</li>
+<li>подсказок-стрелок на первом экране;</li>
+<li>пошагового квиза, который ведёт к целевому действию;</li>
+<li>интерактивного демо продукта.</li>
+</ul>
+<p>Цель онбординга — довести пользователя до первого полезного действия с минимальными усилиями.</p>
+
+<h3>4. Интерактивные подсказки</h3>
+<p>Подсказки помогают пользователю не потеряться: тултипы, всплывающие окна, выделение элементов, «прогресс» заполнения формы. Главное правило — подсказка появляется в нужный момент и не мешает. Навязчивые подсказки раздражают; отсутствие подсказок в сложных местах — теряет пользователей.</p>
+
+<h3>5. Геймификация</h3>
+<p>Геймификация — это использование игровых механик в неигровом контексте: прогресс-бары, достижения, баллы, уровни, «шаги». В рекламе геймификация:</p>
+<ul>
+<li>повышает вовлечённость (пользователь хочет «дойти до конца»);</li>
+<li>превращает рутину в задачу с видимым результатом;</li>
+<li>удерживает внимание дольше.</li>
+</ul>
+<p>Примеры: прогресс заполнения заявки, «колесо фортуны» со скидкой, квиз с результатом, коллекция достижений. Важно, чтобы механика была честной и не манипулировала.</p>
+
+<h3>6. Мера анимации</h3>
+<p>Слишком много анимации — так же плохо, как и её отсутствие. Принципы:</p>
+<ul>
+<li><strong>2–3 акцента на экран.</strong> Если анимировано всё, внимание рассеивается.</li>
+<li><strong>Длительность.</strong> Микровзаимодействия — 100–300 мс, переходы между экранами — 300–500 мс.</li>
+<li><strong>Плавность.</strong> Используй easing-функции (ease-in-out), а не линейные движения.</li>
+<li><strong>Уважение к пользователю.</strong> Учитывай prefers-reduced-motion — пользователи с вестибулярными нарушениями отключают анимацию.</li>
+<li><strong>Производительность.</strong> Анимируй transform и opacity, а не width/height/top/left — это дешевле для браузера.</li>
+</ul>
+</section>
+
+<section class="lec__practice reveal" id="lecture-practice">
+<h2>Практическое задание</h2>
+<ol>
+<li>Найди сайт, где анимация помогает, и сайт, где мешает. Для первого опиши, какую задачу решает анимация. Для второго — что бы ты убрал и почему.</li>
+<li>Придумай микровзаимодействие для кнопки «Купить»: как она должна реагировать на наведение и клик, сколько миллисекунд длится анимация.</li>
+<li>Предложи одну механику геймификации для лендинга кофейни.</li>
+</ol>
+</section>
+
+<section class="lec__check reveal">
+<h2>Проверь себя</h2>
+<ol>
+<li>Три задачи UI-анимации в рекламном продукте.</li>
+<li>Почему «много анимации» не равно «хорошо»?</li>
+<li>Что такое онбординг и зачем он нужен?</li>
+<li>Какие CSS-свойства безопасно анимировать и почему?</li>
+</ol>
+</section>
+<nav class="lec-nav">
+<a class="lec-nav__link lec-nav__link--prev" href="lecture-03.html">← Предыдущая</a>
+<a class="lec-nav__link lec-nav__link--next" href="lecture-05.html">Следующая →</a>
+</nav>
+</main>
+<footer class="footer"><div class="container"><p>Учебный курс · Веб-дизайн и Frontend · 2025</p></div></footer>
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");io.unobserve(e.target)}})},{threshold:.15});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+<script data-course-script="funnels.js">
+/* Standalone, dependency-free teaching widgets. Also works when opened as a local file. */
+(() => {
+  'use strict';
+  const number = new Intl.NumberFormat('ru-RU');
+  const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+  let sequence = 0;
+  const stages = [
+    { name: 'Внимание', english: 'Attention', question: '«Это вообще для меня?»', explanation: 'Свяжи обещание рекламы с первым экраном. Человек должен быстро понять, что ты предлагаешь и какую задачу решаешь.', metric: 'Посещения после клика по рекламе. Для CTR нужны показы и клики самого объявления.' },
+    { name: 'Интерес', english: 'Interest', question: '«Как это решит мою задачу?»', explanation: 'Покажи продукт в действии: содержание, пользу и конкретный результат. Помоги изучить предложение без лишних усилий.', metric: 'Доля посетителей, открывших программу, кейс или карточку товара.' },
+    { name: 'Желание', english: 'Desire', question: '«Почему я должен доверять?»', explanation: 'Ответь на сомнения. Кейсы, прозрачные условия и понятная цена помогают сравнить предложение с альтернативами.', metric: 'Переходы к форме или корзине — наблюдаемый сигнал, а не прямое измерение желания.' },
+    { name: 'Действие', english: 'Action', question: '«Как сделать следующий шаг?»', explanation: 'Сделай целевое действие простым: понятная кнопка, короткая форма и подтверждение успешной отправки.', metric: 'Успешные заявки или покупки. Сам по себе клик по кнопке ещё не подтверждает результат.' }
+  ];
+  const examples = {
+    course: { label: 'Онлайн-курс', screens: [
+      ['Собери свой первый лендинг', 'Курс для дизайнеров: от идеи до работающего сайта.', 'Посмотреть программу'],
+      ['Один проект. От идеи до запуска.', 'UX, визуальная концепция, HTML и CSS — на одном примере.', 'Изучить модули'],
+      ['Посмотри, что получится', 'Примеры учебных проектов, формат обратной связи и условия.', 'Посмотреть проекты'],
+      ['Запишись на открытый урок', 'Оставь email, чтобы получить ссылку. Один понятный шаг.', 'Получить приглашение']
+    ] },
+    studio: { label: 'Дизайн-студия', screens: [
+      ['Сайт, который объясняет ваш продукт', 'Проектируем и собираем сайты для небольших команд.', 'Обсудить задачу'],
+      ['Как мы работаем', 'Исследование, прототип, дизайн и разработка с понятными этапами.', 'Посмотреть процесс'],
+      ['Решения на реальных задачах', 'Кейсы с контекстом, ограничениями и результатами проекта.', 'Разобрать кейс'],
+      ['Расскажите о вашем проекте', 'Контакт и описание задачи. Уточнения обсудим на встрече.', 'Отправить заявку']
+    ] },
+    shop: { label: 'Магазин', screens: [
+      ['Рюкзак для твоего ритма', 'Для учёбы, ноутбука и коротких путешествий.', 'Посмотреть коллекцию'],
+      ['Всё помещается', 'Размеры, отделения и фотографии рюкзака в использовании.', 'Рассмотреть детали'],
+      ['Без сюрпризов при заказе', 'Отзывы, стоимость доставки и понятные условия возврата.', 'Выбрать цвет'],
+      ['Твой заказ почти готов', 'Проверь итоговую сумму и выбери удобный способ получения.', 'Оформить заказ']
+    ] }
+  };
+
+  function animate(element) {
+    element.classList.remove('fl-pop');
+    void element.offsetWidth;
+    element.classList.add('fl-pop');
+  }
+
+  function aida(root) {
+    let active = 0;
+    let scenario = 'course';
+    const id = `fl-aida-${++sequence}`;
+    root.innerHTML = `<div class="fl-board">
+      <div class="fl-board__top"><p>Один путь. Четыре задачи дизайна.</p>
+        <div class="fl-switch" role="group" aria-label="Пример бизнеса">${Object.entries(examples).map(([key, value]) => `<button type="button" data-scenario="${key}" aria-pressed="${key === scenario}">${value.label}</button>`).join('')}</div>
+      </div>
+      <div class="fl-aida"><div>
+        <div class="fl-funnel" role="group" aria-label="Выбери этап воронки AIDA">${stages.map((stage, i) => `<button class="fl-stage" type="button" data-stage="${i}" style="--stage-width:${[100, 86, 72, 58][i]}%" aria-pressed="${i === active}" aria-controls="${id}"><span>${String(i + 1).padStart(2, '0')} / ${stage.english}</span><strong>${stage.name}</strong></button>`).join('')}</div>
+        <p class="fl-funnel-note">Нажми на этап и исследуй его.<br>Форма схемы условная, без числового масштаба.</p>
+      </div>
+      <div class="fl-detail" id="${id}" aria-live="polite" aria-atomic="true"></div></div>
+      <div class="fl-pager"><span data-position></span><button type="button" class="fl-next" data-next>Следующий этап</button></div>
+    </div>`;
+    const detail = root.querySelector('.fl-detail');
+    function render() {
+      const stage = stages[active];
+      const screen = examples[scenario].screens[active];
+      root.querySelectorAll('[data-stage]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.stage) === active));
+      root.querySelectorAll('[data-scenario]').forEach(button => button.setAttribute('aria-pressed', button.dataset.scenario === scenario));
+      detail.innerHTML = `<span class="fl-detail__eyebrow">${stage.english} / ${stage.name}</span><h3>${stage.question}</h3><p>${stage.explanation}</p>
+        <div class="fl-browser"><div class="fl-browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>Пример блока на сайте</span></div><div class="fl-browser__body"><strong>${screen[0]}</strong><p>${screen[1]}</p><span class="fl-mock-cta">${screen[2]}</span></div></div>
+        <div class="fl-metric"><b>Измеряем</b><span>${stage.metric}</span></div>`;
+      root.querySelector('[data-position]').textContent = `Этап ${active + 1} из 4`;
+      root.querySelector('[data-next]').textContent = active === 3 ? 'Сначала' : 'Следующий этап';
+      animate(detail);
+    }
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-stage')) active = Number(button.dataset.stage);
+      else if (button.hasAttribute('data-scenario')) scenario = button.dataset.scenario;
+      else if (button.hasAttribute('data-next')) active = (active + 1) % stages.length;
+      else return;
+      render();
+    });
+    render();
+  }
+
+  const presets = {
+    course: { label: 'Запись на открытый урок', visitors: 10000, rates: [50, 20, 10], labels: ['Посетили сайт', 'Изучили программу', 'Открыли форму', 'Отправили заявку'], controls: ['Интерес к программе', 'Переход к форме', 'Отправка заявки'], ideas: ['Проверь ясность первого экрана и заметность программы.', 'Проверь, понятны ли формат занятия и условия записи.', 'Проверь длину формы, ошибки и удобство ввода с телефона.'] },
+    studio: { label: 'Заявка в дизайн-студию', visitors: 5000, rates: [40, 25, 20], labels: ['Посетили сайт', 'Посмотрели кейс', 'Открыли бриф', 'Отправили бриф'], controls: ['Просмотр кейса', 'Переход к брифу', 'Отправка брифа'], ideas: ['Проверь, заметны ли кейсы и понятен ли их контекст.', 'Покажи условия работы и следующий шаг после кейса.', 'Убери необязательные вопросы и объясни, что будет после отправки.'] },
+    shop: { label: 'Покупка в магазине', visitors: 8000, rates: [60, 15, 30], labels: ['Посетили сайт', 'Открыли товар', 'Добавили в корзину', 'Оплатили заказ'], controls: ['Просмотр товара', 'Добавление в корзину', 'Оплата заказа'], ideas: ['Проверь навигацию каталога и соответствие рекламы ассортименту.', 'Проверь фотографии, характеристики, цену и условия доставки.', 'Проверь итоговую стоимость и доступные способы оплаты.'] }
+  };
+
+  function simulator(root) {
+    const id = `fl-sim-${++sequence}`;
+    let preset = presets.course;
+    let baseline;
+    const calculate = (visitors, rates) => rates.reduce((counts, rate) => [...counts, Math.round(counts[counts.length - 1] * rate / 100)], [visitors]);
+    root.innerHTML = `<div class="fl-panel">
+      <div class="fl-sim-top"><label for="${id}-scenario">Учебный сценарий<select id="${id}-scenario" data-preset>${Object.entries(presets).map(([key, value]) => `<option value="${key}">${value.label}</option>`).join('')}</select></label><button class="fl-reset" type="button" data-reset>Сбросить изменения</button></div>
+      <div class="fl-sim-grid"><div>
+        <label class="fl-control" for="${id}-visitors"><span class="fl-control__label">Посетители сайта</span><input id="${id}-visitors" type="number" min="0" max="100000" step="1" inputmode="numeric" value="10000" data-visitors aria-describedby="${id}-limits"><small id="${id}-limits">От 0 до 100 000 человек за один период.</small></label>
+        ${[0, 1, 2].map(i => `<label class="fl-control" for="${id}-rate-${i}"><span class="fl-control__label"><span data-control-label="${i}"></span><output for="${id}-rate-${i}" data-rate-value="${i}"></output></span><input id="${id}-rate-${i}" type="range" min="0" max="100" step="1" data-rate="${i}" aria-describedby="${id}-hint-${i}"><small id="${id}-hint-${i}">Доля людей с предыдущего этапа.</small></label>`).join('')}
+      </div><div class="fl-bars" role="img" aria-label="Количество людей на этапах воронки">
+        ${[0, 1, 2, 3].map(i => `<div class="fl-bar"><div class="fl-bar__label"><span data-bar-label="${i}"></span><b data-count="${i}"></b></div><div class="fl-bar__track" aria-hidden="true"><span class="fl-bar__fill" data-bar="${i}"></span></div><small data-loss="${i}"></small></div>`).join('')}
+      </div></div>
+      <div class="fl-results"><div class="fl-result"><span>Целевые действия</span><strong data-total></strong></div><div class="fl-result"><span>Общая конверсия</span><strong data-conversion></strong></div><div class="fl-result"><span>К исходному сценарию</span><strong data-delta></strong></div></div>
+      <div class="fl-insight"><strong data-insight-title></strong><p data-insight></p></div>
+      <div class="fl-challenge" data-challenge><strong>Мини-задача</strong><p data-task></p><p data-task-status></p></div>
+      <p class="fl-note">Все значения вымышлены для практики и не являются рыночными ориентирами. Одна группа пользователей, один период; этапы вложены друг в друга. На каждом шаге число людей округляется до целого. Длина полос показывает долю от всех посетителей.</p>
+      <details class="fl-note"><summary>Как считаем результат</summary><p>Люди на следующем этапе = люди на предыдущем × конверсия перехода / 100, с округлением. Общая конверсия = целевые действия / все посетители × 100%. При нуле посетителей процент не определён. Изменение сравнивается с исходным результатом выбранного сценария.</p></details>
+      <p class="fl-sr" data-announcement role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>`;
+    const visitorInput = root.querySelector('[data-visitors]');
+    const rateInputs = [...root.querySelectorAll('[data-rate]')];
+    function render(announce = false) {
+      const visitors = Math.max(0, Math.min(100000, Math.round(Number(visitorInput.value) || 0)));
+      const rates = rateInputs.map(input => Number(input.value));
+      const counts = calculate(visitors, rates);
+      const total = counts[3];
+      rates.forEach((rate, i) => { root.querySelector(`[data-rate-value="${i}"]`).textContent = `${rate}%`; });
+      counts.forEach((count, i) => {
+        root.querySelector(`[data-count="${i}"]`).textContent = number.format(count);
+        root.querySelector(`[data-bar="${i}"]`).style.setProperty('--bar-width', `${visitors ? count / visitors * 100 : 0}%`);
+        root.querySelector(`[data-loss="${i}"]`).textContent = i === 0 ? (visitors ? 'Вход в воронку · 100%' : 'Пока нет посетителей') : `Не перешли дальше: ${number.format(counts[i - 1] - count)}`;
+      });
+      root.querySelector('.fl-bars').setAttribute('aria-label', counts.map((count, i) => `${preset.labels[i]}: ${number.format(count)}`).join('. '));
+      const conversion = visitors ? `${percent.format(total / visitors * 100)}%` : '—';
+      root.querySelector('[data-total]').textContent = number.format(total);
+      root.querySelector('[data-conversion]').textContent = conversion;
+      const delta = total - baseline;
+      root.querySelector('[data-delta]').textContent = `${delta > 0 ? '+' : ''}${number.format(delta)}`;
+      const weakest = rates.indexOf(Math.min(...rates));
+      const title = root.querySelector('[data-insight-title]');
+      const insight = root.querySelector('[data-insight]');
+      if (!visitors) {
+        title.textContent = 'Добавь посетителей, чтобы исследовать воронку.';
+        insight.textContent = 'Без посетителей нет целевых действий, а общая конверсия не определена.';
+      } else if (rates.every(rate => rate === 100)) {
+        title.textContent = 'Все переходы — 100%. Никто не потерян.';
+        insight.textContent = 'Это предельный случай модели. В реальном проекте значения нужно проверять по данным.';
+      } else {
+        const ties = rates.filter(rate => rate === rates[weakest]).length;
+        title.textContent = `${ties > 1 ? 'Один из слабых переходов' : 'Самый слабый переход'}: ${preset.controls[weakest].toLowerCase()} — ${rates[weakest]}%.`;
+        insight.textContent = `${preset.ideas[weakest]} Это гипотеза для проверки, а не доказанная причина потерь.`;
+      }
+      const goal = Math.ceil(baseline * 1.5);
+      const done = total >= goal && visitors === preset.visitors;
+      root.querySelector('[data-challenge]').dataset.complete = String(done);
+      root.querySelector('[data-task]').textContent = `Получи не меньше ${number.format(goal)} целевых действий при ${number.format(preset.visitors)} посетителях. Меняй конверсию переходов.`;
+      root.querySelector('[data-task-status]').textContent = done ? 'Получилось! Сравни, какой переход ты улучшил и что можно изменить в интерфейсе.' : visitors !== preset.visitors ? `Верни ${number.format(preset.visitors)} посетителей: задача — улучшить переходы при том же трафике.` : `Сейчас ${number.format(total)} из ${number.format(goal)}. Попробуй улучшить один из переходов.`;
+      if (announce) root.querySelector('[data-announcement]').textContent = `Целевые действия: ${number.format(total)}. Общая конверсия: ${conversion}. ${done ? 'Мини-задача выполнена.' : ''}`;
+    }
+    function reset(announce = false) {
+      preset = presets[root.querySelector('[data-preset]').value];
+      baseline = calculate(preset.visitors, preset.rates)[3];
+      visitorInput.value = preset.visitors;
+      rateInputs.forEach((input, i) => {
+        input.value = preset.rates[i];
+        root.querySelector(`[data-control-label="${i}"]`).textContent = preset.controls[i];
+      });
+      preset.labels.forEach((label, i) => { root.querySelector(`[data-bar-label="${i}"]`).textContent = label; });
+      render(announce);
+    }
+    root.addEventListener('input', event => {
+      if (event.target.matches('[data-rate], [data-visitors]')) render();
+    });
+    root.addEventListener('change', event => {
+      if (event.target.matches('[data-preset]')) reset(true);
+      else if (event.target.matches('[data-visitors]')) {
+        visitorInput.value = Math.max(0, Math.min(100000, Math.round(Number(visitorInput.value) || 0)));
+        render(true);
+      } else if (event.target.matches('[data-rate]')) render(true);
+    });
+    root.querySelector('[data-reset]').addEventListener('click', () => reset(true));
+    reset();
+  }
+
+  const journeySteps = [
+    { name: 'Реклама', emotion: 'Любопытство', thought: '«Хочу научиться делать сайты»', action: 'Марина видит объявление о курсе в своей ленте.', barrier: 'Слишком общее обещание', problem: 'Неясно, подходит ли курс дизайнеру без опыта в коде.', solution: 'Назвать аудиторию и результат', idea: 'Показать пример итогового проекта и прямо указать стартовый уровень.' },
+    { name: 'Сайт', emotion: 'Интерес', thought: '«А что я смогу сделать?»', action: 'Открывает сайт с телефона и изучает программу.', barrier: 'Трудно найти содержание', problem: 'Первый экран занят декором, программа спрятана внизу.', solution: 'Дать быстрый путь к программе', idea: 'Добавить заметную ссылку и короткий обзор учебного проекта.' },
+    { name: 'Сравнение', emotion: 'Сомнение', thought: '«Смогу ли совмещать с учёбой?»', action: 'Сравнивает расписание, формат и объём практики.', barrier: 'Не хватает условий', problem: 'На сайте нет нагрузки в неделю и информации о записях.', solution: 'Ответить на конкретный вопрос', idea: 'Показать расписание, ожидаемую нагрузку и возможность смотреть записи.' },
+    { name: 'Заявка', emotion: 'Раздражение', thought: '«Зачем вам столько данных?»', action: 'Открывает форму записи на бесплатный урок.', barrier: 'Форма требует лишнее', problem: 'До записи нужно заполнить адрес и место работы.', solution: 'Сократить обязательные поля', idea: 'Для приглашения оставить email. Дополнительные вопросы задать позже.' }
+  ];
+
+  function journey(root) {
+    const id = `fl-journey-${++sequence}`;
+    root.innerHTML = `<div class="fl-panel">
+      <div class="fl-journey__intro"><span class="fl-avatar" aria-hidden="true">М</span><div><strong>Марина, студентка-дизайнер</strong><p>Хочет собрать сайт для портфолио. Заходит с телефона между парами.</p></div></div>
+      <div class="fl-journey-steps" role="group" aria-label="Этапы пути клиента">${journeySteps.map((step, i) => `<button type="button" data-journey="${i}" aria-pressed="${i === 0}" aria-controls="${id}"><span>0${i + 1}</span><b>${step.name}</b></button>`).join('')}</div>
+      <div class="fl-emotion" aria-hidden="true"><span>Эмоции<br>на пути</span><svg viewBox="0 0 640 100" preserveAspectRatio="none"><path d="M20 45 C100 45 150 16 220 16 S350 55 420 55 S550 86 620 86" fill="none" stroke="#b6a4df" stroke-width="3" vector-effect="non-scaling-stroke"/>${[45,16,55,86].map((y,i) => `<circle cx="${20+i*200}" cy="${y}" r="6" data-point="${i}"/>`).join('')}</svg></div>
+      <div class="fl-journey-detail" id="${id}" aria-live="polite" aria-atomic="true"></div>
+      <p class="fl-note">Вымышленная персона и условная кривая эмоций. В реальной CJM мысли и барьеры уточняют через интервью, наблюдения и аналитику.</p>
+      <div class="fl-quiz"><h3>Твоя очередь: найди точку трения</h3><p>Марина хочет записаться на бесплатный урок, но бросает форму с десятью обязательными полями. Какую гипотезу проверишь первой?</p>
+        <div class="fl-answers" role="group" aria-label="Выбери гипотезу"><button type="button" data-answer="decoration" aria-pressed="false">Добавить анимацию фона</button><button type="button" data-answer="fields" aria-pressed="false">Сократить обязательные поля</button><button type="button" data-answer="traffic" aria-pressed="false">Увеличить рекламный бюджет</button></div>
+        <p class="fl-feedback" role="status">Выбери вариант — увидишь объяснение.</p>
+      </div>
+    </div>`;
+    function render(active) {
+      const step = journeySteps[active];
+      root.querySelectorAll('[data-journey]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.journey) === active));
+      root.querySelectorAll('[data-point]').forEach(point => point.classList.toggle('is-active', Number(point.dataset.point) === active));
+      const detail = root.querySelector('.fl-journey-detail');
+      detail.innerHTML = `<div><span>Мысль · ${step.emotion}</span><h3>${step.thought}</h3><p>${step.action}</p></div><div><span>Барьер</span><h3>${step.barrier}</h3><p>${step.problem}</p></div><div><span>Гипотеза дизайнера</span><h3>${step.solution}</h3><p>${step.idea}</p></div>`;
+      animate(detail);
+    }
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-journey')) render(Number(button.dataset.journey));
+      if (button.hasAttribute('data-answer')) {
+        root.querySelectorAll('[data-answer]').forEach(answer => answer.setAttribute('aria-pressed', answer === button));
+        const feedback = root.querySelector('.fl-feedback');
+        const correct = button.dataset.answer === 'fields';
+        feedback.dataset.correct = String(correct);
+        feedback.textContent = correct ? 'Верно. Гипотеза связана с наблюдаемым барьером. Сократи поля и проверь долю успешных отправок среди открывших форму; также следи за качеством заявок.' : button.dataset.answer === 'traffic' ? 'Больше трафика не устранит барьер в форме. Сначала проверь, почему посетители не завершают запись. Попробуй ещё раз.' : 'Анимация не объясняет и не упрощает заполнение десяти полей. Начни с барьера, который встретила Марина. Попробуй ещё раз.';
+      }
+    });
+    render(0);
+  }
+
+  const widgets = { aida, simulator, journey };
+  document.querySelectorAll('[data-funnel-widget]').forEach(root => {
+    const init = widgets[root.dataset.funnelWidget];
+    if (init) init(root);
+  });
+})();
+
+</script>
+<script data-course-script="lesson-data.js">
+/* Content is based on the theory and practice sections of lecture-01…16.html.
+   Arrays: step = [label, heading, explanation]; quiz = [question, choices, correctIndex, explanation]. */
+window.LESSON_LABS = {
+  1: {title:'Сайт в воронке продаж', badge:'Продуктовый взгляд', scene:null, steps:[], quiz:[
+    ['Первый экран объясняет, для кого продукт и какую задачу решает. Какой этап AIDA он поддерживает?', ['Действие','Внимание','Желание'],1,'Внимание: человек замечает предложение и понимает его связь со своей задачей.'],
+    ['Что отличает продуктовый подход от оценки «мне красиво»?', ['Число декоративных эффектов','Только выбор модного шрифта','Проверка решения через задачи пользователя и метрики'],2,'Лекция связывает дизайн с пользовательской задачей и измеримым результатом.']
+  ]},
+  2: {title:'От исследования к решению', badge:'Исследователь UX', scene:null, steps:[], quiz:[
+    ['Что добавляет CJM к описанию персоны?', ['Шаги, эмоции и барьеры на пути к цели','Только возраст пользователя','Палитру бренда'],0,'Персона отвечает на вопрос «кто», CJM — «как и где» человек взаимодействует с продуктом.'],
+    ['Нужно понять, почему посетитель бросает форму. С чего начать качественное исследование?', ['Случайно переставить кнопку','Наблюдать за выполнением задачи и задать вопросы','Посчитать только число посещений'],1,'Наблюдения и интервью помогают понять причины. Количественные данные показывают масштаб проблемы.']
+  ]},
+  3: {title:'Прочитай каркас страницы', badge:'Архитектор интерфейса', scene:'prototype', steps:[
+    ['Каркас','Сначала логика','Вайрфрейм показывает блоки, их иерархию и ключевое действие. Цвета и декоративные картинки пока не нужны.'],
+    ['F-паттерн','Сканирование текста','На текстовой странице взгляд часто задерживается на верхних строках и вдоль левого края. Это схема паттерна, а не гарантированный маршрут каждого человека.'],
+    ['Z-паттерн','Короткий промо-экран','Для малотекстового экрана схема Z связывает верхнюю строку, диагональ и нижнюю область с CTA.'],
+    ['Доступность','Действие должно быть доступно','Кнопке нужны понятная подпись и видимый фокус. Управление должно работать с клавиатуры, а ошибка — объясняться текстом.']
+  ], quiz:[
+    ['Что проверяют на low-fidelity прототипе в первую очередь?', ['Идеальные градиенты','Структуру и сценарий','Финальное качество фотографий'],1,'Быстрый каркас позволяет исправлять логику до дорогой визуальной работы и разработки.'],
+    ['Поле с ошибкой стало красным. Что ещё нужно?', ['Уменьшить шрифт','Отключить клавиатуру','Добавить понятное текстовое объяснение'],2,'Информация не должна передаваться только цветом. Текст помогает понять и исправить ошибку.']
+  ]},
+  4: {title:'Одно действие — понятный отклик', badge:'Режиссёр взаимодействий', scene:'motion', steps:[
+    ['Готово к клику','Покажи возможность действия','Кнопка выглядит интерактивной. Короткая подсветка при наведении помогает понять, что её можно нажать.'],
+    ['Загрузка','Система приняла действие','Состояние загрузки сообщает, что операция выполняется. Пользователю не приходится гадать и повторять отправку.'],
+    ['Успех','Подтверди результат','Изменение текста и значка сообщает об успешной отправке. Это обратная связь, а не украшение.'],
+    ['Подсказка','Помоги в нужный момент','Онбординг ведёт к первому полезному действию. Короткая подсказка объясняет следующий шаг и не перекрывает весь интерфейс.']
+  ], quiz:[
+    ['После отправки формы появился статус «Отправлено». Какую задачу он решает?', ['Обратную связь','Сжатие изображений','Поисковую индексацию'],0,'Микровзаимодействие сообщает, что действие принято, и снижает неопределённость.'],
+    ['Пользователь включил уменьшение движения. Что сделать?', ['Ускорить все анимации','Убрать необязательное движение, сохранив понятные состояния','Скрыть интерфейс'],1,'В лекции это принцип уважения к настройке prefers-reduced-motion. Смысл отклика нужно сохранить.']
+  ]},
+  5: {title:'Собери визуальный порядок', badge:'Мастер композиции', scene:'layout', steps:[
+    ['Колонки','Сетка задаёт общий ритм','Колонки и промежутки между ними помогают выровнять элементы по единым правилам.'],
+    ['Иерархия','Выдели главное','Крупный заголовок, спокойное пояснение и один заметный CTA задают порядок внимания.'],
+    ['Воздух','Группируй по смыслу','Связанные элементы стоят ближе. Дополнительное пространство отделяет одну смысловую группу от другой.'],
+    ['Mobile First','Начни с малого экрана','На узком экране оставь ясную последовательность. На широком можно расширить сетку, сохранив иерархию.']
+  ], quiz:[
+    ['Зачем использовать единую систему отступов?', ['Чтобы заполнить всю пустоту','Чтобы каждый блок был случайным','Чтобы создать ритм и согласованность'],2,'Повторяющиеся расстояния помогают группировать элементы и сохранять порядок.'],
+    ['С чего начинается Mobile First?', ['С мобильной версии и основного содержания','С 4K-экрана','С удаления текста'],0,'Ограниченный экран помогает выделить главное, после чего интерфейс расширяют.']
+  ]},
+  6: {title:'Настрой порядок чтения', badge:'Типографический слух', scene:'type', steps:[
+    ['Один уровень','Без иерархии трудно сканировать','Когда заголовок, подзаголовок и текст почти одинаковы, глазу сложнее найти точку входа.'],
+    ['Иерархия','Размер и вес направляют взгляд','Заголовок выделен, пояснение спокойнее. В HTML уровни заголовков также должны отражать структуру.'],
+    ['Светлая тема','Согласуй роли цветов','Фон, текст и акцент выполняют разные задачи. Контраст проверяют для конкретной пары цветов.'],
+    ['Тёмная тема','Пересобери цветовую систему','Тёмная тема требует отдельных решений для фона, текста, границ и акцентов. Это не просто инверсия.']
+  ], quiz:[
+    ['Какой шрифт из лекции подходит для кода с одинаковой шириной символов?', ['Display','Monospace','Любой акцидентный'],1,'Моноширинный шрифт помогает выравнивать символы в коде и табличных данных.'],
+    ['Что лучше описывает тёмную тему?', ['Отдельная система фона, текста и акцентов','Автоматическая инверсия всех цветов','Только чёрная картинка на фоне'],0,'Нужно заново согласовать контраст, акценты и разделение поверхностей.']
+  ]},
+  7: {title:'От ассета к дизайн-системе', badge:'Хранитель системы', scene:'assets', steps:[
+    ['SVG','Вектор для знаков и схем','Форма описывается геометрией. Логотип и иконка остаются чёткими при масштабировании.'],
+    ['Растр','Фото состоит из пикселей','Готовь размер под отображение, сжимай файл и выбирай формат под задачу. Здесь показана условная пиксельная сетка.'],
+    ['UI-kit','Компоненты и состояния','Переиспользуемые кнопки, поля и карточки помогают собирать экраны последовательно.'],
+    ['Система','Добавь правила и токены','Дизайн-система объединяет компоненты, значения цветов и отступов, правила применения и документацию.']
+  ], quiz:[
+    ['Нужен логотип, который не теряет чёткость при увеличении. Что выбрать?', ['JPEG','Скриншот','SVG'],2,'Вектор хранит геометрию, поэтому подходит для масштабируемых логотипов и иконок.'],
+    ['Что добавляет дизайн-система к UI-kit?', ['Правила, токены и документацию','Только ещё одну кнопку','Только фото'],0,'Система описывает не только компоненты, но и их согласованное использование командой.']
+  ]},
+  8: {title:'Компонент, который живёт', badge:'Конструктор макетов', scene:'components', steps:[
+    ['Компонент','Один оригинал — связанные экземпляры','Изменения главного компонента распространяются на связанные копии. Это помогает поддерживать единообразие.'],
+    ['Варианты','Состояния принадлежат одной системе','Default, hover и disabled описывают разные состояния одного элемента.'],
+    ['Auto Layout','Контент меняется — блок подстраивается','Hug подстраивает размер под содержимое, Fill занимает доступное пространство, Fixed сохраняет заданный размер.'],
+    ['Hand-off','Передай правила поведения','Разработчику нужны состояния, размеры, адаптивность, тексты и логика переходов, а не один красивый экран.']
+  ], quiz:[
+    ['Как называется связанная копия главного компонента?', ['Instance','Breakpoint','Viewport'],0,'Instance сохраняет связь с основным компонентом, при этом допускает локальные изменения.'],
+    ['Кнопка должна расширяться под текст. Какое поведение из лекции подходит?', ['Fixed','Hug','Случайная ширина'],1,'Hug подстраивается под содержимое с учётом внутренних отступов.']
+  ]},
+  9: {title:'Загляни под поверхность страницы', badge:'Семантический каркас', scene:'semantic', steps:[
+    ['header','Шапка документа или раздела','Здесь размещают вводный контент. Семантический тег объясняет назначение области.'],
+    ['nav','Маршруты по сайту','Навигация содержит основные ссылки. Пользователь и вспомогательные технологии могут найти её как отдельную область.'],
+    ['main','Основное содержимое','Внутри находятся смысловые разделы и самостоятельные статьи. В учебной схеме показан один main.'],
+    ['footer','Завершение страницы','Подвал содержит завершающую информацию: например, контакты и ссылки. HTML задаёт смысл, а CSS — вид.']
+  ], quiz:[
+    ['Какой тег обозначает основное содержимое страницы?', ['footer','main','head'],1,'main выделяет основную область страницы; head содержит служебные данные.'],
+    ['Что нужно полю формы помимо placeholder?', ['Только яркая рамка','Картинка вместо текста','Связанная подпись label'],2,'Placeholder исчезает при вводе и не заменяет постоянную подпись поля.']
+  ]},
+  10: {title:'Разбери элемент по слоям', badge:'Мастер Box Model', scene:'box', steps:[
+    ['content','Содержимое','Текст или изображение внутри элемента. При content-box свойство width задаёт ширину именно этой области.'],
+    ['padding','Внутренний отступ','Расстояние от содержимого до границы. Фон элемента распространяется на padding.'],
+    ['border','Граница','Рамка вокруг содержимого и внутренних отступов. При border-box она вместе с padding включена в width.'],
+    ['margin','Внешний отступ','Пространство снаружи границы до соседних элементов. Margin не включается в width даже при border-box.']
+  ], quiz:[
+    ['Нужен зазор между текстом кнопки и её границей. Какое свойство отвечает за него?', ['margin','padding','font-weight'],1,'Padding создаёт внутренний отступ. Margin отделяет элемент от соседей.'],
+    ['width: 200px; padding: 20px; border: 2px solid; box-sizing: border-box. Какова ширина рамки с содержимым?', ['200px','244px','240px'],0,'При border-box заданные 200px уже включают левый и правый padding и border.']
+  ]},
+  11: {title:'Управляй раскладкой', badge:'Инженер сеток', scene:'flex', steps:[
+    ['Flex: строка','Одна главная ось','Flexbox размещает элементы в строке или колонке. Направление задаёт flex-direction.'],
+    ['Центр','Две оси выравнивания','justify-content выравнивает по главной оси, align-items — по поперечной.'],
+    ['Grid: 3 колонки','Строки и колонки вместе','Grid задаёт двумерную сетку. repeat(3, 1fr) создаёт три равные колонки.'],
+    ['Grid: 1 / 2 / 1','Доли свободного пространства','В схеме 1fr 2fr 1fr средняя колонка получает вдвое больше свободного пространства, чем каждая боковая.']
+  ], quiz:[
+    ['Что удобнее для сетки каталога со строками и колонками?', ['Таблица для всей страницы','Float','CSS Grid'],2,'Grid управляет двумя измерениями. Flexbox особенно удобен для одного направления.'],
+    ['Что делает justify-content во Flexbox?', ['Выравнивает по главной оси','Меняет цвет текста','Всегда выравнивает только вертикально'],0,'Главная ось зависит от flex-direction: она может быть горизонтальной или вертикальной.']
+  ]},
+  12: {title:'Одна страница — разные экраны', badge:'Мастер адаптива', scene:'responsive', steps:[
+    ['Телефон','Одна колонка, ясная последовательность','Базовая версия Mobile First рассчитана на узкий экран. Контент остаётся внутри его границ.'],
+    ['Планшет','Контенту становится просторнее','Медиа-запрос добавляет колонки, когда для них достаточно места. Ширину выбирают по содержимому.'],
+    ['Ноутбук','Расширь раскладку','Три колонки позволяют использовать широкую область, сохраняя читаемые карточки.'],
+    ['Большой экран','Ограничь длину строки','Максимальная ширина контейнера не даёт контенту растягиваться бесконечно. Модели экранов здесь показаны схематически.']
+  ], quiz:[
+    ['Как обычно расширяют мобильные базовые стили при Mobile First?', ['min-width медиа-запросами','Только фиксированной шириной 1200px','Удалением viewport'],0,'min-width позволяет добавлять правила, начиная с заданной ширины.'],
+    ['По какому признаку лучше выбирать брейкпоинт?', ['По названию каждого нового телефона','По тому, когда контент перестаёт удобно размещаться','Случайно'],1,'Лекция предлагает выбирать точки перестроения по контенту, а не под каждую модель устройства.']
+  ]},
+  13: {title:'Проследи путь одного клика', badge:'Первый обработчик', scene:'events', steps:[
+    ['Найти','Получить элемент из DOM','querySelector находит первый элемент по CSS-селектору. Теперь скрипт может обратиться к кнопке.'],
+    ['Подписаться','Добавить обработчик','addEventListener связывает событие click с функцией. Пока клика нет, обработчик не выполняется.'],
+    ['Нажать','Вызвать событие','Нажми демонстрационную кнопку: её подпись изменится через обработчик. Ничего не отправляется на сервер.'],
+    ['Изменить','Обновить состояние интерфейса','textContent меняет текст, classList — классы. JS управляет состоянием, а CSS может анимировать переход.']
+  ], quiz:[
+    ['Что подключает функцию к клику по элементу?', ['font-family','addEventListener','grid-template-columns'],1,'Обработчик события связывает действие пользователя с логикой программы.'],
+    ['Нужно изменить текст найденной кнопки. Какое свойство подходит?', ['textContent','padding','srcset'],0,'textContent меняет текстовое содержимое DOM-элемента.']
+  ]},
+  14: {title:'Подбери способ сборки под задачу', badge:'Осознанный выбор', scene:'stack', steps:[
+    ['Промо','Быстро проверить предложение','По лекции, No-Code подходит для промо-страниц и MVP: визуальная сборка помогает быстро выпустить и изменить страницу.'],
+    ['Контент','Редактору нужен удобный инструмент','Для регулярно обновляемых новостей, каталога и блога полезна CMS — система управления содержимым.'],
+    ['Сложная логика','Сначала оцени ограничения','Нестандартные интерфейсы и интеграции могут требовать собственной разработки. Выбор зависит от требований.'],
+    ['Компромисс','Учитывай весь жизненный цикл','Скорость старта, ограничения, тарифы, производительность и переносимость нужно рассматривать вместе.']
+  ], quiz:[
+    ['Редактор ежедневно добавляет новости без правок кода. Что ему нужно?', ['CMS','Только графический редактор','Ещё один статичный скриншот'],0,'CMS позволяет управлять регулярно меняющимся содержимым.'],
+    ['Что важно проверить перед выбором закрытого конструктора?', ['Только цвет логотипа','Только количество анимаций','Ограничения, тариф и возможность переноса'],2,'Быстрый старт нужно сопоставить с дальнейшим развитием и зависимостью от платформы.']
+  ]},
+  15: {title:'Измеряй результат, а не впечатление', badge:'Дизайнер-аналитик', scene:null, steps:[], quiz:[
+    ['Что подтверждает достижение цели «получить заявку»?', ['Любой просмотр страницы','Только клик по кнопке','Успешная отправка формы'],2,'Клик и успешная отправка — разные события. Проверяй фактическое достижение выбранной цели.'],
+    ['Как уменьшить сдвиг страницы при загрузке картинки?', ['Заранее задать размеры изображения','Добавить ещё один шрифт','Увеличить рекламный бюджет'],0,'width и height резервируют место; это помогает избежать неожиданного смещения контента.']
+  ]},
+  16: {title:'Защити решение, а не картинку', badge:'Автор проекта', scene:'pitch', steps:[
+    ['Проблема','Зачем существует проект','Начни с задачи пользователя или бизнеса. Объясни, кто аудитория и что мешает ей достичь цели.'],
+    ['Решение','Покажи путь пользователя','Продемонстрируй ключевые экраны и объясни логику решений через исследования и гипотезы.'],
+    ['Проверка','Назови доказательства и ограничения','Расскажи, как тестировал решение, что выяснил и какие результаты измерил. Не подменяй данные впечатлениями.'],
+    ['Следующий шаг','Продолжи историю проекта','Предложи улучшения. Тренды и инструменты, включая AI и 3D, выбирай по задаче, а не ради самого эффекта.']
+  ], quiz:[
+    ['С чего лучше начать защиту проекта?', ['С любимого градиента','С проблемы и аудитории','С перечня всех плагинов'],1,'Клиенту важно понять, зачем нужен продукт и для кого он создан.'],
+    ['Как применить AI в логике этой лекции?', ['Сдать генерацию без проверки','Заменить исследования генерацией','Использовать черновик и доработать под задачу'],2,'Ответственность, контекст и решения остаются за дизайнером. AI помогает ускорить работу.']
+  ]}
+};
+
+</script>
+<script data-course-script="lesson-labs.js">
+(() => {
+  'use strict';
+  const lessons = window.LESSON_LABS;
+  if (!lessons) return;
+  const storageKey = 'web-lectures-practice-v1';
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  let saved = {};
+  let persistent = true;
+  function readProgress() {
+    try { return JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; }
+    catch { return {}; }
+  }
+  const raw = readProgress();
+  for (const [id, lesson] of Object.entries(lessons)) {
+    saved[id] = lesson.quiz.map((question, i) => raw?.[id]?.[i] === true);
+  }
+  try { localStorage.setItem(storageKey, JSON.stringify(saved)); }
+  catch { persistent = false; }
+  const done = id => (saved[id] || []).filter(Boolean).length;
+  const completed = () => Object.keys(lessons).filter(id => done(id) === lessons[id].quiz.length);
+  const points = () => Object.keys(lessons).reduce((sum, id) => sum + done(id) * 10, 0);
+  function persist() {
+    try {
+      const latest = readProgress();
+      for (const id of Object.keys(lessons)) saved[id] = lessons[id].quiz.map((_, i) => saved[id]?.[i] === true || latest?.[id]?.[i] === true);
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+    } catch { persistent = false; }
+    updateDashboard();
+  }
+  function updateDashboard() {
+    const root = document.querySelector('[data-course-progress]');
+    if (!root) return;
+    const total = completed().length;
+    const next = Object.keys(lessons).find(id => done(id) !== 2);
+    root.innerHTML = `<div class="ll-dashboard"><div><span class="ll-eyebrow">Твой маршрут / 16 лекций</span><h2>Понимать. Пробовать. Применять.</h2><p>В каждой лекции — своя инфографика и два задания. Исследуй пример, проверь решение и собери 16 значков.</p><a class="ll-primary" href="lecture-${String(next || 1).padStart(2, '0')}.html#lesson-lab">${total === 16 ? 'Повторить курс' : total || points() ? 'Продолжить практику' : 'Начать с первой лекции'}</a></div><div class="ll-scoreboard"><div><strong>${total}<small> / 16</small></strong><span>практик пройдено</span></div><div><strong>${points()}</strong><span>баллов из 320</span></div><progress max="16" value="${total}" aria-label="Пройденные практики">${total} из 16</progress><p>${persistent ? 'Прогресс сохраняется в этом браузере. Без регистрации.' : 'Хранилище недоступно: прогресс сохранится только до закрытия страницы.'}</p></div></div><div class="ll-module-badges">${[[1,4,'UX-исследователь'],[5,8,'UI-дизайнер'],[9,13,'Frontend-практик'],[14,16,'Готов к запуску']].map(([start,end,label]) => {
+      const count = completed().filter(id => Number(id) >= start && Number(id) <= end).length;
+      return `<div class="${count === end-start+1 ? 'is-earned' : ''}"><span>${count === end-start+1 ? 'Получен' : `${count} из ${end-start+1}`}</span><strong>${label}</strong></div>`;
+    }).join('')}</div>`;
+    document.querySelectorAll('.card[href]').forEach(card => {
+      const match = card.getAttribute('href').match(/lecture-(\d+)\.html/);
+      if (!match) return;
+      let label = card.querySelector('.ll-card-status');
+      if (!label) { label = document.createElement('span'); label.className = 'll-card-status'; card.append(label); }
+      const count = done(Number(match[1]));
+      label.textContent = count === 2 ? 'Практика пройдена · 20 баллов' : `${count}/2 задания · интерактивная схема`;
+      label.classList.toggle('is-earned', count === 2);
+    });
+  }
+
+  const tiles = n => Array.from({length:n}, (_,i) => `<span>${String(i+1).padStart(2,'0')}</span>`).join('');
+  const code = text => `<pre class="ll-code"><code>${escape(text)}</code></pre>`;
+  const label = text => `<div class="ll-canvas-label">${text}</div>`;
+  function graphic(scene, active) {
+    if (scene === 'prototype') return `${label('Wireframe / схема взгляда')}<div class="ll-wire"><div class="ll-wire-nav"><b>ЛОГО</b><span>Меню</span></div><strong>Главный заголовок</strong><i></i><i></i><i></i><div class="ll-wire-cards">${tiles(3)}</div><span class="ll-wire-cta ${active===3?'ll-focus-example':''}">Записаться</span>${active===1||active===2?`<svg class="ll-gaze" viewBox="0 0 400 270" preserveAspectRatio="none" aria-hidden="true"><path d="${active===1?'M35 55H350 M35 55V215 M35 115H260':'M35 35H365L35 225H365'}"/></svg>`:''}</div>${label(['Каркас без декора','F: верхние строки и левый край','Z: короткий путь по промо-экрану','Видимый фокус и понятная подпись'][active])}`;
+    if (scene === 'motion') return `${label('Состояния одной кнопки')}<div class="ll-demo-center"><div class="ll-state-orbit"><span>${['01','02','03','04'][active]}</span></div><span class="ll-demo-button state-${active}">${['Отправить заявку','Обрабатываем…','Заявка отправлена','Начать знакомство'][active]}</span>${active===3?'<div class="ll-tooltip">Первый шаг: выбери интересующую тему.</div>':''}<p>${['Доступное действие','Ожидание результата','Результат подтверждён','Подсказка по контексту'][active]}</p></div>${code(['button:hover { transform: translateY(-2px); }','Статус: операция выполняется','Статус: успешная отправка','Подсказка: следующее полезное действие'][active])}`;
+    if (scene === 'layout') return `${label('Композиция / один и тот же контент')}<div class="ll-layout-sample layout-${active}"><div class="ll-grid-guide">${tiles(12)}</div><div class="ll-layout-copy"><strong>Дизайн начинается<br>с ясности.</strong><p>Порядок помогает увидеть главное.</p><span class="ll-demo-button">Посмотреть проект</span></div><div class="ll-mini-cards">${tiles(3)}</div></div>${label(['12 колонок · общий каркас','Заголовок / пояснение / акцент','Отступы отделяют смысловые группы','Узкий экран · последовательность сверху вниз'][active])}`;
+    if (scene === 'type') return `${label('Типографика / сравни состояния')}<div class="ll-type-sample type-${active}"><span>ВЕБ-ДИЗАЙН</span><strong>У текста<br>есть голос.</strong><b>Дай ему понятный ритм.</b><p>Размер, насыщенность и расстояние между строками помогают читать и находить главное.</p><span class="ll-swatch-row"><i></i><i></i><i></i></span></div>${label(['Все строки конкурируют','Заголовок становится точкой входа','Роли: фон / текст / акцент','Отдельные цвета и границы'][active])}`;
+    if (scene === 'assets') return `${label('Графика / компоненты / правила')}<div class="ll-demo-center">${active===0?'<svg class="ll-vector" viewBox="0 0 200 160" role="img" aria-label="Векторный знак из геометрических линий"><path d="M100 15L180 140H20Z M100 15V140 M20 140L140 77 M180 140L60 77" fill="none" stroke="currentColor" stroke-width="5"/></svg><strong>SVG · геометрия</strong>':active===1?`<div class="ll-pixels">${tiles(48)}</div><strong>Растр · пиксели</strong>`:active===2?'<div class="ll-kit"><span class="ll-demo-button">Кнопка</span><span class="ll-field">Поле ввода</span><span class="ll-tag">Тег</span></div>':`<div class="ll-system-map"><span>Токены</span><span>Компоненты</span><span>Правила</span><span>Документация</span></div>`}</div>${code(['<svg viewBox="0 0 200 160">…</svg>','Размер отображения + сжатие + alt','default · hover · focus · disabled','--accent: #5b4bdb;\n--space: 16px;'][active])}`;
+    if (scene === 'components') return `${label('Макет / правила вместо копирования')}<div class="ll-demo-center">${active===0?'<div class="ll-main-component">Main component</div><div class="ll-instance-row"><span>Instance 1</span><span>Instance 2</span></div>':active===1?'<div class="ll-kit"><span class="ll-demo-button">Default</span><span class="ll-demo-button ll-hover">Hover</span><span class="ll-demo-button ll-disabled">Disabled</span></div>':active===2?'<div class="ll-auto"><span>Купить</span><span>Обсудить большой проект</span><span>Fill: доступная ширина</span></div>':'<div class="ll-system-map"><span>Состояния</span><span>Отступы</span><span>Адаптивность</span><span>Переходы</span></div>'}</div>${label(['Связанные элементы','Варианты одного компонента','Hug по содержимому · Fill по ширине','Hand-off: спецификация поведения'][active])}`;
+    if (scene === 'semantic') return `${label('HTML / смысловые области')}<div class="ll-semantic">${['header','nav','main','footer'].map((tag,i)=>`<div class="${i===active?'is-highlighted':''}"><code>&lt;${tag}&gt;</code>${i===2?'<div class="ll-semantic-inner"><span>&lt;section&gt;</span><span>&lt;article&gt;</span></div>':''}</div>`).join('')}</div>${code(['<header>Заголовок и вводный текст</header>','<nav><a href="index.html">Главная</a></nav>','<main>\n  <section>Раздел страницы</section>\n</main>','<footer>Контакты и ссылки</footer>'][active])}`;
+    if (scene === 'box') return `${label('CSS / блочная модель')}<div class="ll-box layer-${active}"><div class="ll-margin"><span>margin</span><div class="ll-border"><span>border</span><div class="ll-padding"><span>padding</span><div class="ll-content">content</div></div></div></div></div><label class="ll-slider">Измени padding: <output data-padding-value>20px</output><input type="range" min="4" max="36" value="20" data-padding aria-label="Внутренний отступ в пикселях"></label>${code('box-sizing: border-box;\nwidth: 200px; padding: 20px;')}`;
+    if (scene === 'flex') return `${label('CSS / реальная раскладка элементов')}<div class="ll-layout-play flex-${active}">${tiles(active<2?3:6)}</div>${code(['display: flex;\ngap: 12px;','display: flex;\njustify-content: center;\nalign-items: center;','display: grid;\ngrid-template-columns: repeat(3, 1fr);','display: grid;\ngrid-template-columns: 1fr 2fr 1fr;'][active])}`;
+    if (scene === 'responsive') return `${label('Адаптив / условные размеры экранов')}<div class="ll-devices"><div class="ll-device device-${active}"><div class="ll-device-top"></div><div class="ll-device-title">Один сайт</div><div class="ll-device-grid">${tiles(6)}</div></div></div>${code(['.cards { display: grid;\n  grid-template-columns: 1fr; }','@media (min-width: 768px) {\n  .cards { grid-template-columns: repeat(2, 1fr); }\n}','@media (min-width: 1024px) {\n  .cards { grid-template-columns: repeat(3, 1fr); }\n}','.container {\n  max-width: 1100px;\n  margin-inline: auto;\n}'][active])}`;
+    if (scene === 'events') return `${label('JavaScript / от события к результату')}<div class="ll-event-path">${['DOM','click','handler','textContent'].map((v,i)=>`<span class="${i===active?'is-highlighted':''}">${v}</span>`).join('')}</div><div class="ll-demo-center ll-event-demo"><button type="button" class="ll-primary" data-event-demo>Нажми меня</button><p data-event-status role="status">Демонстрация: клик изменит подпись.</p></div>${code(["const button = document.querySelector('button');","button.addEventListener('click', handler);","// Нажми кнопку в примере выше", "button.textContent = 'Готово!';"][active])}`;
+    if (scene === 'stack') return `${label('Способ сборки / логика выбора')}<div class="ll-decision"><span class="ll-decision-task">${['Быстрый лендинг','Новости каждый день','Уникальный сценарий','Развитие проекта'][active]}</span><div class="ll-decision-line"></div><strong>${['No-Code','CMS','Своя разработка','Сравнение ограничений'][active]}</strong><p>${['Визуальная сборка из блоков','Редактирование содержимого','Контроль логики и интеграций','Старт · развитие · перенос'][active]}</p></div>${label('Схема по лекции, без рейтинга платформ')}`;
+    if (scene === 'pitch') return `${label('Защита проекта / структура рассказа')}<div class="ll-pitch"><span>0${active+1} / 04</span><strong>${['Зачем?','Как?','Что узнали?','Что дальше?'][active]}</strong><div class="ll-pitch-rule"></div><p>${['Проблема + аудитория','Решение + обоснование','Тестирование + метрики','Итерации + развитие'][active]}</p></div><div class="ll-pitch-timeline">${['Проблема','Решение','Проверка','Дальше'].map((s,i)=>`<span class="${i<=active?'is-highlighted':''}">${s}</span>`).join('')}</div>`;
+    return '';
+  }
+
+  function init(root) {
+    const id = Number(root.dataset.lessonLab);
+    const lesson = lessons[id];
+    if (!lesson) return;
+    const prefix = root.dataset.pathPrefix || '';
+    let active = 0;
+    let questionIndex = 0;
+    const visited = new Set([0]);
+    const answered = new Set();
+    let attempt = null;
+    root.innerHTML = `<div class="ll-heading"><div><span class="ll-eyebrow">Лекция ${String(id).padStart(2,'0')} / интерактив</span><h2>${lesson.title}</h2></div><span class="ll-reward">2 задания · 20 баллов</span></div>
+      ${lesson.scene ? `<div class="ll-explorer"><div class="ll-explorer-nav"><p>Выбери элемент — посмотри, как он работает.</p><div class="ll-steps" role="group" aria-label="Разделы инфографики">${lesson.steps.map((step,i)=>`<button type="button" data-step="${i}" aria-pressed="${i===0}" aria-controls="lesson-diagram"><span>0${i+1}</span>${step[0]}<i aria-hidden="true"></i></button>`).join('')}</div><p class="ll-explored"></p><a href="#lecture-theory">Разобрать в теории</a></div><div class="ll-explorer-body"><div class="ll-canvas" id="lesson-diagram"></div><div class="ll-explanation" aria-live="polite" aria-atomic="true"></div></div></div>` : '<p class="ll-bridge">Исследуй интерактивную схему выше, затем проверь ключевые идеи этой лекции.</p>'}
+      <div class="ll-quest" aria-labelledby="quest-title"><div class="ll-quest-top"><span class="ll-eyebrow">Проверь решение</span><span data-quest-count></span></div><div data-question></div><p class="ll-feedback" role="status" aria-live="polite" aria-atomic="true"></p><div class="ll-quest-bottom"><a href="#lecture-theory">Подсмотреть в лекции</a><button type="button" class="ll-primary" data-continue hidden>Следующее задание</button></div></div><p class="ll-save-note"></p>`;
+    function renderExplorer() {
+      if (!lesson.scene) return;
+      root.querySelectorAll('[data-step]').forEach(button => {
+        const n = Number(button.dataset.step);
+        button.setAttribute('aria-pressed', n === active);
+        button.classList.toggle('is-visited', visited.has(n));
+      });
+      root.querySelector('.ll-explored').textContent = `Исследовано ${visited.size} из ${lesson.steps.length} элементов`;
+      root.querySelector('.ll-canvas').innerHTML = graphic(lesson.scene, active);
+      root.querySelector('.ll-explanation').innerHTML = `<h3>${lesson.steps[active][1]}</h3><p>${lesson.steps[active][2]}</p>`;
+    }
+    function saveNote() {
+      root.querySelector('.ll-save-note').textContent = persistent ? `В этой лекции сохранено ${done(id)*10} из 20 баллов. Повторение не увеличивает счёт.` : 'Хранилище браузера недоступно. Можно проходить задания, но после закрытия страницы результат не сохранится.';
+    }
+    function renderQuestion(focus = false) {
+      attempt = null;
+      const [question, choices] = lesson.quiz[questionIndex];
+      root.querySelector('[data-quest-count]').textContent = `Задание ${questionIndex+1} из 2`;
+      root.querySelector('[data-question]').innerHTML = `<h3 id="quest-title" tabindex="-1">${escape(question)}</h3><div class="ll-choices" role="group" aria-label="Варианты ответа">${choices.map((choice,i)=>`<button type="button" data-choice="${i}" aria-pressed="false"><span>${String.fromCharCode(65+i)}</span>${escape(choice)}</button>`).join('')}</div>`;
+      root.querySelector('.ll-feedback').textContent = 'Выбери ответ. Ошибка — повод разобраться, баллы не теряются.';
+      root.querySelector('.ll-feedback').removeAttribute('data-correct');
+      root.querySelector('[data-continue]').hidden = true;
+      if (focus) root.querySelector('#quest-title').focus();
+      saveNote();
+    }
+    function results() {
+      root.querySelector('[data-quest-count]').textContent = '2 из 2 · практика пройдена';
+      root.querySelector('[data-question]').innerHTML = `<div class="ll-achievement"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4L70 20V54L40 76L10 54V20Z"/><path class="ll-check" d="M25 39L35 49L56 28"/></svg><div><span>Твой значок</span><h3 id="quest-title" tabindex="-1">${lesson.badge}</h3><p>Два решения разобраны. Сохранено 20 баллов.</p></div></div><div class="ll-result-actions"><button class="ll-secondary" type="button" data-replay>Повторить задания</button><a class="ll-primary" href="${id<16?`lecture-${String(id+1).padStart(2,'0')}.html`:`${prefix}index.html`}">${id<16?'К следующей лекции':'К карте курса'}</a></div>`;
+      root.querySelector('.ll-feedback').textContent = 'Теперь примени идеи в практическом задании ниже: значок отражает прохождение этих двух вопросов, а не оценку всего проекта.';
+      root.querySelector('[data-continue]').hidden = true;
+      root.querySelector('#quest-title').focus();
+      saveNote();
+    }
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-step')) { active=Number(button.dataset.step); visited.add(active); renderExplorer(); }
+      if (button.hasAttribute('data-event-demo')) { button.textContent='Готово!'; root.querySelector('[data-event-status]').textContent='Клик обработан: изменилось textContent кнопки.'; }
+      if (button.hasAttribute('data-choice') && !answered.has(questionIndex)) {
+        attempt = Number(button.dataset.choice);
+        const question = lesson.quiz[questionIndex];
+        const correct = attempt === question[2];
+        root.querySelectorAll('[data-choice]').forEach(option => { option.setAttribute('aria-pressed', Number(option.dataset.choice)===attempt); });
+        const feedback = root.querySelector('.ll-feedback');
+        feedback.dataset.correct=String(correct);
+        if (correct) {
+          const wasEarned = saved[id]?.[questionIndex] === true;
+          saved[id] ||= [false,false]; saved[id][questionIndex]=true;
+          answered.add(questionIndex); persist();
+          feedback.textContent = `${wasEarned?'Верно. Ответ закреплён.':'Верно! +10 баллов.'} ${question[3]}`;
+          root.querySelectorAll('[data-choice]').forEach(option => { option.disabled=true; });
+          const next = root.querySelector('[data-continue]');
+          next.textContent = questionIndex===1?'Получить значок':'Следующее задание'; next.hidden=false;
+        } else feedback.textContent = `Пока не совсем. ${question[3]} Попробуй ещё раз.`;
+        saveNote();
+      }
+      if (button.hasAttribute('data-continue') && answered.has(questionIndex)) {
+        if (questionIndex===1) results(); else {questionIndex++; renderQuestion(true);}
+      }
+      if (button.hasAttribute('data-replay')) {questionIndex=0; answered.clear(); renderQuestion(true);}
+    });
+    root.addEventListener('input', event => {
+      if (event.target.matches('[data-padding]')) {
+        const value=Number(event.target.value);
+        root.querySelector('.ll-padding').style.padding=`${value}px`;
+        root.querySelector('[data-padding-value]').textContent=`${value}px`;
+        root.querySelector('.ll-code code').textContent=`box-sizing: border-box;\nwidth: 200px; padding: ${value}px;`;
+      }
+    });
+    renderExplorer(); renderQuestion();
+  }
+  document.querySelectorAll('[data-lesson-lab]').forEach(init);
+  updateDashboard();
+  window.addEventListener('storage', event => {
+    if (event.key !== storageKey) return;
+    const latest = readProgress();
+    for (const id of Object.keys(lessons)) saved[id] = lessons[id].quiz.map((_, i) => latest?.[id]?.[i] === true);
+    updateDashboard();
+  });
+})();
+
+</script>
+</body>
+</html>

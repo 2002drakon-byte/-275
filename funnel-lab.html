@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивный практикум — воронки, UX и конверсия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style data-course-style="style.css">
+/* ============ 1. ПЕРЕМЕННЫЕ ============ */
+:root {
+  --bg:        #faf7f2;
+  --surface:   #ffffff;
+  --ink:       #1e1b2e;
+  --muted:     #6b6880;
+  --accent:    #ff6b4a;
+  --accent-2:  #5b4bdb;
+  --accent-3:  #16b8a6;
+  --line:      #e8e3da;
+  --grad-hero:   linear-gradient(135deg, #5b4bdb 0%, #7b5cff 45%, #ff6b4a 100%);
+  --grad-accent: linear-gradient(135deg, #ff6b4a, #ff9a6b);
+  --font-head: "Unbounded", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --radius: 24px;
+}
+
+/* ============ 2. БАЗА ============ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; }
+a { color: inherit; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ============ 3. ШАПКА ГЛАВНОЙ ============ */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--grad-hero);
+  color: #fff;
+  padding: 96px 0 80px;
+}
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .55;
+  pointer-events: none;
+}
+.hero::before { width: 340px; height: 340px; background: #ffb37a; top: -120px; right: -80px; }
+.hero::after  { width: 260px; height: 260px; background: #6ad6c8; bottom: -100px; left: 10%; }
+.hero .container { position: relative; z-index: 1; }
+.hero__eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; opacity: .85; margin: 0; }
+.hero__title { font-size: clamp(2rem, 5vw, 3.2rem); margin: .3em 0; }
+.hero__lead { font-size: 1.15rem; max-width: 640px; opacity: .95; margin: 0; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+.hero__eyebrow, .hero__title, .hero__lead { animation: rise .7s ease both; }
+.hero__title { animation-delay: .1s; }
+.hero__lead  { animation-delay: .2s; }
+
+/* ============ 4. МОДУЛИ ============ */
+.module { margin: 64px 0; }
+.module__num {
+  display: inline-block;
+  background: var(--accent-3);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.module__title {
+  position: relative;
+  font-size: 1.6rem;
+  margin: .5em 0 .2em;
+  padding-left: 18px;
+}
+.module__title::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 6px; height: 1.1em;
+  border-radius: 999px;
+  background: var(--grad-accent);
+}
+.module__desc { color: var(--muted); margin: 0 0 24px; }
+
+/* ============ 5. КАРТОЧКИ ============ */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(30, 27, 46, .12);
+  border-color: var(--accent);
+}
+.card__num {
+  display: inline-block;
+  font-family: var(--font-head);
+  font-size: 1.8rem;
+  font-weight: 800;
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: transform .2s ease;
+}
+.card:hover .card__num { transform: translateX(4px); }
+.card__title { font-size: 1.1rem; margin: .3em 0 .5em; }
+.card__desc { color: var(--muted); font-size: .92rem; margin: 0; }
+
+/* ============ 6. СТРАНИЦА ЛЕКЦИИ ============ */
+.lec-head {
+  background: var(--grad-hero);
+  color: #fff;
+  padding: 56px 0 48px;
+}
+.crumbs a { color: #fff; opacity: .85; text-decoration: none; }
+.crumbs a:hover { opacity: 1; }
+.crumbs__sep { opacity: .5; margin: 0 8px; }
+.lec-head__num { text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; opacity: .8; margin: 24px 0 0; }
+.lec-head__title { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: .2em 0; }
+.lec-head__tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.lec-head__tags li { background: rgba(255,255,255,.15); padding: 4px 12px; border-radius: 999px; font-size: .82rem; }
+
+.lec { padding: 48px 24px; }
+.lec section { margin-bottom: 40px; }
+.lec h2 { font-size: 1.4rem; margin-bottom: .6em; }
+.lec h3 { font-size: 1.1rem; margin: 1.4em 0 .4em; color: var(--accent-2); }
+.lec p { margin: .6em 0; }
+.lec ul, .lec ol { padding-left: 1.4em; }
+.lec li { margin: .3em 0; }
+
+/* ============ 7. НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ ============ */
+.lec-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; }
+.lec-nav__link {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.lec-nav__link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 107, 74, .35); }
+.lec-nav__link.is-disabled { background: var(--line); color: var(--muted); pointer-events: none; }
+
+/* ============ 8. ФУТЕР ============ */
+.footer { padding: 32px 0; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); margin-top: 32px; }
+.footer p { margin: 0; }
+
+/* ============ 9. АНИМАЦИЯ ПОЯВЛЕНИЯ ============ */
+.reveal { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* ============ 10. АДАПТИВ ============ */
+@media (max-width: 900px) {
+  .hero { padding: 72px 0 56px; }
+  .module { margin: 48px 0; }
+  .module__title { font-size: 1.35rem; }
+}
+@media (max-width: 640px) {
+  .container { padding: 0 18px; }
+  .hero { padding: 56px 0 48px; }
+  .hero__title { font-size: 1.9rem; }
+  .hero__lead { font-size: 1rem; }
+  .cards { grid-template-columns: 1fr; gap: 14px; }
+  .card { padding: 20px; }
+  .lec { padding: 32px 18px; }
+  .lec-head { padding: 40px 0 32px; }
+  .lec-nav { flex-direction: column; }
+  .lec-nav__link { text-align: center; }
+}
+@media (max-width: 480px) {
+  .lec-head__tags { gap: 6px; }
+  .lec-head__tags li { font-size: .78rem; }
+}
+
+/* ============ 11. ДОСТУПНОСТЬ ============ */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero__eyebrow, .hero__title, .hero__lead { animation: none; }
+  .card, .card__num, .lec-nav__link { transition: none; }
+}
+</style>
+<style data-course-style="funnels.css">
+/* Interactive teaching tools. Uses the course's existing palette and typefaces. */
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+.fl-skip { position: absolute; top: -80px; left: 16px; z-index: 20; padding: 12px 20px; background: white; color: #33277d; border-radius: 12px; }
+.fl-skip:focus { top: 16px; }
+.fl-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.fl-nav a { text-decoration: none; font-size: 15px; font-weight: 600; padding: 8px 0; }
+.fl-nav a:hover { color: #5340c3; }
+.fl-nav .fl-nav__lab { margin-left: auto; color: #5340c3; }
+.fl-section { margin: 64px 0; scroll-margin-top: 24px; }
+.fl-section__head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.fl-section__head h2, .lec .fl-section__head h2 { font-size: clamp(1.35rem, 3vw, 2rem); margin: 8px 0 12px; letter-spacing: -.04em; }
+.fl-section__head p { margin: 0; max-width: 650px; color: #625e75; }
+.fl-kicker { display: block; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5340c3; }
+.fl-badge { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid #d6cfee; border-radius: 30px; padding: 8px 14px; color: #5340c3; font-size: 14px; }
+.fl-badge::before { content: ''; width: 7px; height: 7px; background: #0c8b7e; border-radius: 50%; }
+.fl-tools *, .fl-tools *::before, .fl-tools *::after { box-sizing: border-box; }
+.fl-tools button, .fl-tools input, .fl-tools select { font: inherit; }
+.fl-tools button { cursor: pointer; }
+.fl-tools button:focus-visible, .fl-tools input:focus-visible, .fl-tools select:focus-visible, .fl-link:focus-visible, .fl-nav a:focus-visible { outline: 3px solid #ff9a6b; outline-offset: 4px; }
+.fl-tools button:disabled { cursor: default; opacity: .5; }
+.fl-board { border-radius: 28px; overflow: hidden; background: #211b36; color: #fff; padding: 30px; position: relative; }
+.fl-board__top { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #ffffff24; }
+.fl-board__top p { margin: 0; color: #d3cde4; font-size: 14px; }
+.fl-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+.fl-switch button { background: transparent; color: #dad3ed; border: 1px solid #645a79; padding: 9px 14px; border-radius: 10px; font-size: 14px; min-height: 44px; }
+.fl-switch button[aria-pressed="true"] { background: #efeafa; color: #2b204b; border-color: #efeafa; font-weight: 700; }
+.fl-aida { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding-top: 28px; align-items: start; }
+.fl-funnel { display: grid; gap: 10px; justify-items: center; padding: 8px 0 0; }
+.fl-stage { --stage-color: #6a50da; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; border: 0; border-radius: 10px; color: white; background: transparent; min-height: 82px; width: var(--stage-width); padding: 13px 10px; isolation: isolate; transition: transform .2s ease; }
+.fl-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--stage-color); clip-path: polygon(0 0,100% 0,92% 100%,8% 100%); transition: filter .2s; }
+.fl-stage:nth-child(2) { --stage-color: #5747b3; }
+.fl-stage:nth-child(3) { --stage-color: #b83e28; }
+.fl-stage:nth-child(4) { --stage-color: #087c71; }
+.fl-stage:hover { transform: translateY(-2px); }
+.fl-stage[aria-pressed="true"]::before { filter: brightness(1.17); }
+.fl-stage[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 3px; }
+.fl-stage strong { font-size: 18px; font-weight: 700; }
+.fl-stage span { font-size: 14px; }
+.fl-stage__number { display: none; }
+.fl-funnel-note { color: #bdb4d0; text-align: center; font-size: 14px; margin: 18px 0 0; }
+.fl-detail { min-width: 0; }
+.fl-detail__eyebrow { color: #b9a5ff; font-weight: 600; font-size: 14px; }
+.fl-detail h3, .lec .fl-detail h3 { font-family: var(--font-body); font-size: 26px; line-height: 1.25; color: white; margin: 10px 0 12px; }
+.fl-detail p { color: #d3cde4; margin: 0 0 18px; }
+.fl-browser { border: 1px solid #6b5d86; border-radius: 14px; background: #f9f6ff; color: #281e3d; overflow: hidden; }
+.fl-browser__bar { background: #e8e1f4; padding: 9px 14px; display: flex; align-items: center; gap: 5px; }
+.fl-browser__bar i { width: 6px; height: 6px; border-radius: 50%; background: #8d7ca5; }
+.fl-browser__bar span { margin-left: 9px; color: #665475; font-size: 14px; }
+.fl-browser__body { padding: 22px; min-height: 150px; }
+.fl-browser__body strong { display: block; font-size: 21px; line-height: 1.3; }
+.fl-browser__body p { color: #665475; font-size: 15px; margin: 8px 0 16px; }
+.fl-mock-cta { display: inline-block; padding: 8px 13px; font-weight: 600; font-size: 14px; background: #5842c2; color: white; border-radius: 8px; }
+.fl-metric { display: flex; align-items: start; gap: 10px; padding-top: 18px; font-size: 14px; color: #d3cde4; }
+.fl-metric b { color: #8be5d2; font-weight: 600; }
+.fl-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 22px; }
+.fl-pager span { font-size: 14px; color: #c5bcd7; }
+.fl-next { border: 1px solid #8a7b9f; border-radius: 9px; padding: 10px 16px; min-height: 44px; background: transparent; color: white; font-size: 14px !important; }
+.fl-next:hover { background: #ffffff10; }
+.fl-path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.fl-path a { border: 1px solid var(--line); background: white; padding: 20px; border-radius: 16px; text-decoration: none; transition: border-color .2s, transform .2s; }
+.fl-path a:hover { border-color: var(--accent-2); transform: translateY(-3px); }
+.fl-path small { color: #635d76; font-size: 14px; }
+.fl-path strong { display: block; margin-top: 6px; font-size: 17px; }
+.fl-link { display: inline-flex; align-items: center; justify-content: center; background: #5944c6; color: white; border-radius: 12px; min-height: 46px; padding: 12px 20px; text-decoration: none; font-weight: 600; }
+.fl-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.fl-hero-actions .fl-link { background: white; color: #4936aa; }
+.fl-hero-actions .fl-link--ghost { color: white; background: #ffffff12; border: 1px solid #ffffff70; }
+.fl-lab-head { padding-bottom: 56px; }
+.fl-lab-head .hero__title { max-width: 850px; }
+.fl-panel { background: white; border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+.fl-sim-top { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 28px; }
+.fl-sim-top label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
+.fl-sim-top select { padding: 11px 38px 11px 14px; border: 1px solid #c9c2d5; border-radius: 10px; color: var(--ink); background: #faf8fd; max-width: 100%; }
+.fl-reset { padding: 11px 16px; min-height: 44px; background: transparent; color: #5340b8; border: 1px solid #c9c2d5; border-radius: 10px; font-size: 14px !important; }
+.fl-sim-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px; }
+.fl-control { display: block; margin: 0 0 25px; }
+.fl-control__label { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-weight: 600; }
+.fl-control output { color: #5841c5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl-control small { display: block; color: #686174; font-size: 14px; margin-top: 4px; }
+.fl-control input[type="number"] { width: 100%; padding: 12px 14px; border: 1px solid #c9c2d5; border-radius: 10px; margin-top: 10px; color: var(--ink); background: #faf8fd; }
+.fl-control input[type="range"] { accent-color: #674bd3; width: 100%; height: 30px; margin: 8px 0 0; cursor: pointer; }
+.fl-bars { display: grid; align-content: start; gap: 23px; padding: 22px; background: #f7f4fd; border-radius: 16px; }
+.fl-bar__label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.fl-bar__label span { color: #625873; font-size: 14px; }
+.fl-bar__label b { font-size: 21px; font-variant-numeric: tabular-nums; }
+.fl-bar__track { height: 18px; border-radius: 6px; background: #e8e1f3; overflow: hidden; }
+.fl-bar__fill { display: block; height: 100%; border-radius: inherit; width: var(--bar-width, 0%); background: #6850ce; transition: width .3s ease; }
+.fl-bar:nth-child(2) .fl-bar__fill { background: #8c6fe4; }
+.fl-bar:nth-child(3) .fl-bar__fill { background: #da623e; }
+.fl-bar:nth-child(4) .fl-bar__fill { background: #088675; }
+.fl-bar small { display: block; color: #6b5e7a; font-size: 14px; margin-top: 6px; }
+.fl-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.fl-result { background: #f7f4fd; border-radius: 14px; padding: 18px; }
+.fl-result:first-child { background: #e6f4f0; }
+.fl-result span { display: block; color: #625a73; font-size: 14px; }
+.fl-result strong { display: block; color: #3e2d88; font-size: clamp(24px, 3vw, 34px); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.fl-result:first-child strong { color: #086c5b; }
+.fl-insight { padding: 18px 20px; background: #fff2df; border-left: 3px solid #bc6e10; border-radius: 0 12px 12px 0; margin: 18px 0; }
+.fl-insight p { margin: 5px 0 0; font-size: 15px; }
+.fl-note { color: #6a6177; font-size: 14px; margin: 14px 0 0; }
+.fl-challenge { padding: 18px 20px; border: 1px dashed #b5a7d6; border-radius: 14px; margin-top: 18px; }
+.fl-challenge strong { display: block; font-size: 16px; }
+.fl-challenge p { margin: 5px 0; font-size: 15px; }
+.fl-challenge[data-complete="true"] { background: #e6f4f0; border-color: #088675; }
+.fl-journey__intro { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }
+.fl-avatar { width: 54px; height: 54px; border-radius: 50%; background: #ece5fa; color: #5540b2; display: grid; place-items: center; font-size: 21px; font-weight: 700; flex-shrink: 0; }
+.fl-journey__intro p { margin: 4px 0 0; font-size: 15px; color: #6a6177; }
+.fl-journey-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fl-journey-steps button { border: 1px solid #ded5ed; border-radius: 12px; padding: 16px 10px; text-align: left; color: #3d3157; background: #faf8fd; }
+.fl-journey-steps button[aria-pressed="true"] { background: #5944c6; color: white; border-color: #5944c6; }
+.fl-journey-steps span { display: block; font-size: 14px; opacity: .85; margin-bottom: 5px; }
+.fl-journey-steps b { font-size: 16px; }
+.fl-emotion { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; margin: 24px 0; }
+.fl-emotion span { color: #6a6177; font-size: 14px; }
+.fl-emotion svg { display: block; width: 100%; height: 100px; overflow: visible; }
+.fl-emotion circle { fill: #fff; stroke: #8c78c8; stroke-width: 3; transition: r .2s; }
+.fl-emotion circle.is-active { fill: #5944c6; r: 9; }
+.fl-journey-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; border-top: 1px solid var(--line); padding-top: 24px; }
+.fl-journey-detail span { color: #6a6177; font-size: 14px; }
+.fl-journey-detail h3, .lec .fl-journey-detail h3 { font-family: var(--font-body); font-size: 18px; line-height: 1.45; color: #3e3155; margin: 8px 0; }
+.fl-journey-detail p { margin: 0; color: #6a6177; font-size: 15px; }
+.fl-quiz { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+.fl-quiz h3, .lec .fl-quiz h3 { font-size: 18px; font-family: var(--font-body); margin: 0 0 12px; color: var(--ink); }
+.fl-quiz p { margin: 8px 0 16px; }
+.fl-answers { display: flex; flex-wrap: wrap; gap: 10px; }
+.fl-answers button { color: #4a3c6b; background: #f9f6ff; border: 1px solid #d4c8e8; border-radius: 10px; padding: 12px 16px; min-height: 44px; text-align: left; }
+.fl-answers button[aria-pressed="true"] { border: 2px solid #5944c6; padding: 11px 15px; }
+.fl-feedback { color: #4b3b71; font-size: 15px; min-height: 48px; margin-top: 16px !important; }
+.fl-feedback[data-correct="true"] { color: #096b59; }
+.fl-return { display: flex; flex-wrap: wrap; gap: 14px; margin: 40px 0; }
+.fl-return a { font-size: 15px; color: #5340b8; text-underline-offset: 4px; }
+.fl-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.fl-pop { animation: fl-in .25s ease both; }
+@keyframes fl-in { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .fl-aida, .fl-sim-grid { grid-template-columns: 1fr; gap: 28px; }
+  .fl-funnel { max-width: 460px; margin: auto; }
+  .fl-section__head { align-items: start; flex-direction: column; gap: 16px; }
+  .fl-board__top { align-items: start; flex-direction: column; gap: 14px; }
+  .fl-journey-detail { grid-template-columns: 1fr; gap: 18px; }
+  .fl-path { grid-template-columns: 1fr; gap: 10px; }
+  .fl-path a { padding: 16px 20px; }
+  .fl-nav .fl-nav__lab { margin-left: 0; }
+  .fl-results { gap: 8px; }
+  .fl-result { padding: 14px 12px; }
+}
+@media (max-width: 480px) {
+  .fl-section { margin: 40px 0; }
+  .fl-board, .fl-panel { padding: 20px 16px; border-radius: 20px; }
+  .fl-stage { min-height: 76px; }
+  .fl-stage strong { font-size: 16px; }
+  .fl-detail h3, .lec .fl-detail h3 { font-size: 23px; }
+  .fl-journey-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .fl-sim-top { flex-direction: column; gap: 12px; }
+  .fl-sim-top label { width: 100%; }
+  .fl-results { grid-template-columns: 1fr; }
+  .fl-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .fl-result span { max-width: 60%; }
+  .fl-bars { padding: 18px 14px; }
+  .fl-nav { gap: 4px 20px; }
+  .fl-emotion { grid-template-columns: 70px minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fl-tools *, .fl-path a { animation: none !important; transition: none !important; }
+}
+
+</style>
+
+<meta name="course-build" content="standalone-20261217">
+</head>
+<body><a class="fl-skip" href="#lab-content">Перейти к практикуму</a>
+<header class="hero fl-lab-head"><div class="container"><nav class="crumbs"><a href="index.html">Все лекции</a><span class="crumbs__sep">/</span><span>Практикум</span></nav><p class="hero__eyebrow">Веб-дизайн в действии</p><h1 class="hero__title">От первого клика<br>до действия.</h1><p class="hero__lead">Разберись, как работает воронка. Меняй показатели, исследуй путь клиента и проверяй свои решения.</p><div class="fl-hero-actions"><a class="fl-link" href="#simulator">Запустить эксперимент</a><a class="fl-link fl-link--ghost" href="index.html">Вернуться к курсу</a></div></div></header>
+<main class="container" id="lab-content"><nav class="fl-nav" aria-label="Разделы практикума"><a href="#aida">01 · Воронка AIDA</a><a href="#simulator">02 · Конверсия</a><a href="#journey">03 · Путь клиента</a></nav>
+<section class="fl-section" id="aida" aria-labelledby="aida-title"><div class="fl-section__head"><div><span class="fl-kicker">01 / Путь к действию</span><h2 id="aida-title">Как сайт превращает интерес в действие</h2><p>Исследуй воронку AIDA: выбери бизнес и нажми на любой этап. Посмотри, какую задачу решает интерфейс.</p></div><span class="fl-badge">Попробуй сам</span></div><div class="fl-tools" data-funnel-widget="aida"><p>AIDA: внимание, интерес, желание и действие. Первый экран объясняет предложение, программа раскрывает пользу, доказательства укрепляют доверие, а форма помогает сделать следующий шаг.</p><noscript><p>Чтобы переключать этапы и менять показатели, включи JavaScript в браузере.</p></noscript></div></section><section class="fl-section" id="simulator" aria-labelledby="simulator-title"><div class="fl-section__head"><div><span class="fl-kicker">02 / Лаборатория конверсии</span><h2 id="simulator-title">Что изменится, если улучшить один шаг?</h2><p>Двигай ползунки и следи за результатом. Найди слабый переход и выполни мини-задачу под графиком.</p></div><span class="fl-badge">Попробуй сам</span></div><div class="fl-tools" data-funnel-widget="simulator"><p>Пример расчёта: 10 000 посетителей × 50% × 20% × 10% = 100 заявок. Общая конверсия — 1%. Проценты переходов считаются от предыдущего этапа.</p><noscript><p>Чтобы переключать этапы и менять показатели, включи JavaScript в браузере.</p></noscript></div></section><section class="fl-section" id="journey" aria-labelledby="journey-title"><div class="fl-section__head"><div><span class="fl-kicker">03 / По ту сторону экрана</span><h2 id="journey-title">За каждой цифрой — человек</h2><p>Пройди путь клиента, узнай его сомнения и предложи изменение в интерфейсе. В конце — короткая проверка.</p></div><span class="fl-badge">Попробуй сам</span></div><div class="fl-tools" data-funnel-widget="journey"><p>Путь Марины: реклама, сайт, сравнение и заявка. На последнем этапе лишние поля формы мешают завершить запись. Гипотеза: сократить обязательные поля и проверить результат.</p><noscript><p>Чтобы переключать этапы и менять показатели, включи JavaScript в браузере.</p></noscript></div></section>
+<div class="fl-section"><span class="fl-kicker">Закрепи практику теорией</span><div class="fl-path"><a href="lecture-01.html"><small>Лекция 01</small><strong>Сайт в воронке продаж</strong></a><a href="lecture-02.html"><small>Лекция 02</small><strong>Исследования и UX</strong></a><a href="lecture-15.html"><small>Лекция 15</small><strong>Аналитика и метрики</strong></a></div></div>
+<div class="fl-return"><a href="index.html">Вернуться ко всем лекциям</a><a href="#lab-content">К началу практикума</a></div></main>
+<footer class="footer"><div class="container"><p>Учебный курс · Веб-дизайн и Frontend-разработка</p></div></footer><script data-course-script="funnels.js">
+/* Standalone, dependency-free teaching widgets. Also works when opened as a local file. */
+(() => {
+  'use strict';
+  const number = new Intl.NumberFormat('ru-RU');
+  const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+  let sequence = 0;
+  const stages = [
+    { name: 'Внимание', english: 'Attention', question: '«Это вообще для меня?»', explanation: 'Свяжи обещание рекламы с первым экраном. Человек должен быстро понять, что ты предлагаешь и какую задачу решаешь.', metric: 'Посещения после клика по рекламе. Для CTR нужны показы и клики самого объявления.' },
+    { name: 'Интерес', english: 'Interest', question: '«Как это решит мою задачу?»', explanation: 'Покажи продукт в действии: содержание, пользу и конкретный результат. Помоги изучить предложение без лишних усилий.', metric: 'Доля посетителей, открывших программу, кейс или карточку товара.' },
+    { name: 'Желание', english: 'Desire', question: '«Почему я должен доверять?»', explanation: 'Ответь на сомнения. Кейсы, прозрачные условия и понятная цена помогают сравнить предложение с альтернативами.', metric: 'Переходы к форме или корзине — наблюдаемый сигнал, а не прямое измерение желания.' },
+    { name: 'Действие', english: 'Action', question: '«Как сделать следующий шаг?»', explanation: 'Сделай целевое действие простым: понятная кнопка, короткая форма и подтверждение успешной отправки.', metric: 'Успешные заявки или покупки. Сам по себе клик по кнопке ещё не подтверждает результат.' }
+  ];
+  const examples = {
+    course: { label: 'Онлайн-курс', screens: [
+      ['Собери свой первый лендинг', 'Курс для дизайнеров: от идеи до работающего сайта.', 'Посмотреть программу'],
+      ['Один проект. От идеи до запуска.', 'UX, визуальная концепция, HTML и CSS — на одном примере.', 'Изучить модули'],
+      ['Посмотри, что получится', 'Примеры учебных проектов, формат обратной связи и условия.', 'Посмотреть проекты'],
+      ['Запишись на открытый урок', 'Оставь email, чтобы получить ссылку. Один понятный шаг.', 'Получить приглашение']
+    ] },
+    studio: { label: 'Дизайн-студия', screens: [
+      ['Сайт, который объясняет ваш продукт', 'Проектируем и собираем сайты для небольших команд.', 'Обсудить задачу'],
+      ['Как мы работаем', 'Исследование, прототип, дизайн и разработка с понятными этапами.', 'Посмотреть процесс'],
+      ['Решения на реальных задачах', 'Кейсы с контекстом, ограничениями и результатами проекта.', 'Разобрать кейс'],
+      ['Расскажите о вашем проекте', 'Контакт и описание задачи. Уточнения обсудим на встрече.', 'Отправить заявку']
+    ] },
+    shop: { label: 'Магазин', screens: [
+      ['Рюкзак для твоего ритма', 'Для учёбы, ноутбука и коротких путешествий.', 'Посмотреть коллекцию'],
+      ['Всё помещается', 'Размеры, отделения и фотографии рюкзака в использовании.', 'Рассмотреть детали'],
+      ['Без сюрпризов при заказе', 'Отзывы, стоимость доставки и понятные условия возврата.', 'Выбрать цвет'],
+      ['Твой заказ почти готов', 'Проверь итоговую сумму и выбери удобный способ получения.', 'Оформить заказ']
+    ] }
+  };
+
+  function animate(element) {
+    element.classList.remove('fl-pop');
+    void element.offsetWidth;
+    element.classList.add('fl-pop');
+  }
+
+  function aida(root) {
+    let active = 0;
+    let scenario = 'course';
+    const id = `fl-aida-${++sequence}`;
+    root.innerHTML = `<div class="fl-board">
+      <div class="fl-board__top"><p>Один путь. Четыре задачи дизайна.</p>
+        <div class="fl-switch" role="group" aria-label="Пример бизнеса">${Object.entries(examples).map(([key, value]) => `<button type="button" data-scenario="${key}" aria-pressed="${key === scenario}">${value.label}</button>`).join('')}</div>
+      </div>
+      <div class="fl-aida"><div>
+        <div class="fl-funnel" role="group" aria-label="Выбери этап воронки AIDA">${stages.map((stage, i) => `<button class="fl-stage" type="button" data-stage="${i}" style="--stage-width:${[100, 86, 72, 58][i]}%" aria-pressed="${i === active}" aria-controls="${id}"><span>${String(i + 1).padStart(2, '0')} / ${stage.english}</span><strong>${stage.name}</strong></button>`).join('')}</div>
+        <p class="fl-funnel-note">Нажми на этап и исследуй его.<br>Форма схемы условная, без числового масштаба.</p>
+      </div>
+      <div class="fl-detail" id="${id}" aria-live="polite" aria-atomic="true"></div></div>
+      <div class="fl-pager"><span data-position></span><button type="button" class="fl-next" data-next>Следующий этап</button></div>
+    </div>`;
+    const detail = root.querySelector('.fl-detail');
+    function render() {
+      const stage = stages[active];
+      const screen = examples[scenario].screens[active];
+      root.querySelectorAll('[data-stage]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.stage) === active));
+      root.querySelectorAll('[data-scenario]').forEach(button => button.setAttribute('aria-pressed', button.dataset.scenario === scenario));
+      detail.innerHTML = `<span class="fl-detail__eyebrow">${stage.english} / ${stage.name}</span><h3>${stage.question}</h3><p>${stage.explanation}</p>
+        <div class="fl-browser"><div class="fl-browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>Пример блока на сайте</span></div><div class="fl-browser__body"><strong>${screen[0]}</strong><p>${screen[1]}</p><span class="fl-mock-cta">${screen[2]}</span></div></div>
+        <div class="fl-metric"><b>Измеряем</b><span>${stage.metric}</span></div>`;
+      root.querySelector('[data-position]').textContent = `Этап ${active + 1} из 4`;
+      root.querySelector('[data-next]').textContent = active === 3 ? 'Сначала' : 'Следующий этап';
+      animate(detail);
+    }
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-stage')) active = Number(button.dataset.stage);
+      else if (button.hasAttribute('data-scenario')) scenario = button.dataset.scenario;
+      else if (button.hasAttribute('data-next')) active = (active + 1) % stages.length;
+      else return;
+      render();
+    });
+    render();
+  }
+
+  const presets = {
+    course: { label: 'Запись на открытый урок', visitors: 10000, rates: [50, 20, 10], labels: ['Посетили сайт', 'Изучили программу', 'Открыли форму', 'Отправили заявку'], controls: ['Интерес к программе', 'Переход к форме', 'Отправка заявки'], ideas: ['Проверь ясность первого экрана и заметность программы.', 'Проверь, понятны ли формат занятия и условия записи.', 'Проверь длину формы, ошибки и удобство ввода с телефона.'] },
+    studio: { label: 'Заявка в дизайн-студию', visitors: 5000, rates: [40, 25, 20], labels: ['Посетили сайт', 'Посмотрели кейс', 'Открыли бриф', 'Отправили бриф'], controls: ['Просмотр кейса', 'Переход к брифу', 'Отправка брифа'], ideas: ['Проверь, заметны ли кейсы и понятен ли их контекст.', 'Покажи условия работы и следующий шаг после кейса.', 'Убери необязательные вопросы и объясни, что будет после отправки.'] },
+    shop: { label: 'Покупка в магазине', visitors: 8000, rates: [60, 15, 30], labels: ['Посетили сайт', 'Открыли товар', 'Добавили в корзину', 'Оплатили заказ'], controls: ['Просмотр товара', 'Добавление в корзину', 'Оплата заказа'], ideas: ['Проверь навигацию каталога и соответствие рекламы ассортименту.', 'Проверь фотографии, характеристики, цену и условия доставки.', 'Проверь итоговую стоимость и доступные способы оплаты.'] }
+  };
+
+  function simulator(root) {
+    const id = `fl-sim-${++sequence}`;
+    let preset = presets.course;
+    let baseline;
+    const calculate = (visitors, rates) => rates.reduce((counts, rate) => [...counts, Math.round(counts[counts.length - 1] * rate / 100)], [visitors]);
+    root.innerHTML = `<div class="fl-panel">
+      <div class="fl-sim-top"><label for="${id}-scenario">Учебный сценарий<select id="${id}-scenario" data-preset>${Object.entries(presets).map(([key, value]) => `<option value="${key}">${value.label}</option>`).join('')}</select></label><button class="fl-reset" type="button" data-reset>Сбросить изменения</button></div>
+      <div class="fl-sim-grid"><div>
+        <label class="fl-control" for="${id}-visitors"><span class="fl-control__label">Посетители сайта</span><input id="${id}-visitors" type="number" min="0" max="100000" step="1" inputmode="numeric" value="10000" data-visitors aria-describedby="${id}-limits"><small id="${id}-limits">От 0 до 100 000 человек за один период.</small></label>
+        ${[0, 1, 2].map(i => `<label class="fl-control" for="${id}-rate-${i}"><span class="fl-control__label"><span data-control-label="${i}"></span><output for="${id}-rate-${i}" data-rate-value="${i}"></output></span><input id="${id}-rate-${i}" type="range" min="0" max="100" step="1" data-rate="${i}" aria-describedby="${id}-hint-${i}"><small id="${id}-hint-${i}">Доля людей с предыдущего этапа.</small></label>`).join('')}
+      </div><div class="fl-bars" role="img" aria-label="Количество людей на этапах воронки">
+        ${[0, 1, 2, 3].map(i => `<div class="fl-bar"><div class="fl-bar__label"><span data-bar-label="${i}"></span><b data-count="${i}"></b></div><div class="fl-bar__track" aria-hidden="true"><span class="fl-bar__fill" data-bar="${i}"></span></div><small data-loss="${i}"></small></div>`).join('')}
+      </div></div>
+      <div class="fl-results"><div class="fl-result"><span>Целевые действия</span><strong data-total></strong></div><div class="fl-result"><span>Общая конверсия</span><strong data-conversion></strong></div><div class="fl-result"><span>К исходному сценарию</span><strong data-delta></strong></div></div>
+      <div class="fl-insight"><strong data-insight-title></strong><p data-insight></p></div>
+      <div class="fl-challenge" data-challenge><strong>Мини-задача</strong><p data-task></p><p data-task-status></p></div>
+      <p class="fl-note">Все значения вымышлены для практики и не являются рыночными ориентирами. Одна группа пользователей, один период; этапы вложены друг в друга. На каждом шаге число людей округляется до целого. Длина полос показывает долю от всех посетителей.</p>
+      <details class="fl-note"><summary>Как считаем результат</summary><p>Люди на следующем этапе = люди на предыдущем × конверсия перехода / 100, с округлением. Общая конверсия = целевые действия / все посетители × 100%. При нуле посетителей процент не определён. Изменение сравнивается с исходным результатом выбранного сценария.</p></details>
+      <p class="fl-sr" data-announcement role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>`;
+    const visitorInput = root.querySelector('[data-visitors]');
+    const rateInputs = [...root.querySelectorAll('[data-rate]')];
+    function render(announce = false) {
+      const visitors = Math.max(0, Math.min(100000, Math.round(Number(visitorInput.value) || 0)));
+      const rates = rateInputs.map(input => Number(input.value));
+      const counts = calculate(visitors, rates);
+      const total = counts[3];
+      rates.forEach((rate, i) => { root.querySelector(`[data-rate-value="${i}"]`).textContent = `${rate}%`; });
+      counts.forEach((count, i) => {
+        root.querySelector(`[data-count="${i}"]`).textContent = number.format(count);
+        root.querySelector(`[data-bar="${i}"]`).style.setProperty('--bar-width', `${visitors ? count / visitors * 100 : 0}%`);
+        root.querySelector(`[data-loss="${i}"]`).textContent = i === 0 ? (visitors ? 'Вход в воронку · 100%' : 'Пока нет посетителей') : `Не перешли дальше: ${number.format(counts[i - 1] - count)}`;
+      });
+      root.querySelector('.fl-bars').setAttribute('aria-label', counts.map((count, i) => `${preset.labels[i]}: ${number.format(count)}`).join('. '));
+      const conversion = visitors ? `${percent.format(total / visitors * 100)}%` : '—';
+      root.querySelector('[data-total]').textContent = number.format(total);
+      root.querySelector('[data-conversion]').textContent = conversion;
+      const delta = total - baseline;
+      root.querySelector('[data-delta]').textContent = `${delta > 0 ? '+' : ''}${number.format(delta)}`;
+      const weakest = rates.indexOf(Math.min(...rates));
+      const title = root.querySelector('[data-insight-title]');
+      const insight = root.querySelector('[data-insight]');
+      if (!visitors) {
+        title.textContent = 'Добавь посетителей, чтобы исследовать воронку.';
+        insight.textContent = 'Без посетителей нет целевых действий, а общая конверсия не определена.';
+      } else if (rates.every(rate => rate === 100)) {
+        title.textContent = 'Все переходы — 100%. Никто не потерян.';
+        insight.textContent = 'Это предельный случай модели. В реальном проекте значения нужно проверять по данным.';
+      } else {
+        const ties = rates.filter(rate => rate === rates[weakest]).length;
+        title.textContent = `${ties > 1 ? 'Один из слабых переходов' : 'Самый слабый переход'}: ${preset.controls[weakest].toLowerCase()} — ${rates[weakest]}%.`;
+        insight.textContent = `${preset.ideas[weakest]} Это гипотеза для проверки, а не доказанная причина потерь.`;
+      }
+      const goal = Math.ceil(baseline * 1.5);
+      const done = total >= goal && visitors === preset.visitors;
+      root.querySelector('[data-challenge]').dataset.complete = String(done);
+      root.querySelector('[data-task]').textContent = `Получи не меньше ${number.format(goal)} целевых действий при ${number.format(preset.visitors)} посетителях. Меняй конверсию переходов.`;
+      root.querySelector('[data-task-status]').textContent = done ? 'Получилось! Сравни, какой переход ты улучшил и что можно изменить в интерфейсе.' : visitors !== preset.visitors ? `Верни ${number.format(preset.visitors)} посетителей: задача — улучшить переходы при том же трафике.` : `Сейчас ${number.format(total)} из ${number.format(goal)}. Попробуй улучшить один из переходов.`;
+      if (announce) root.querySelector('[data-announcement]').textContent = `Целевые действия: ${number.format(total)}. Общая конверсия: ${conversion}. ${done ? 'Мини-задача выполнена.' : ''}`;
+    }
+    function reset(announce = false) {
+      preset = presets[root.querySelector('[data-preset]').value];
+      baseline = calculate(preset.visitors, preset.rates)[3];
+      visitorInput.value = preset.visitors;
+      rateInputs.forEach((input, i) => {
+        input.value = preset.rates[i];
+        root.querySelector(`[data-control-label="${i}"]`).textContent = preset.controls[i];
+      });
+      preset.labels.forEach((label, i) => { root.querySelector(`[data-bar-label="${i}"]`).textContent = label; });
+      render(announce);
+    }
+    root.addEventListener('input', event => {
+      if (event.target.matches('[data-rate], [data-visitors]')) render();
+    });
+    root.addEventListener('change', event => {
+      if (event.target.matches('[data-preset]')) reset(true);
+      else if (event.target.matches('[data-visitors]')) {
+        visitorInput.value = Math.max(0, Math.min(100000, Math.round(Number(visitorInput.value) || 0)));
+        render(true);
+      } else if (event.target.matches('[data-rate]')) render(true);
+    });
+    root.querySelector('[data-reset]').addEventListener('click', () => reset(true));
+    reset();
+  }
+
+  const journeySteps = [
+    { name: 'Реклама', emotion: 'Любопытство', thought: '«Хочу научиться делать сайты»', action: 'Марина видит объявление о курсе в своей ленте.', barrier: 'Слишком общее обещание', problem: 'Неясно, подходит ли курс дизайнеру без опыта в коде.', solution: 'Назвать аудиторию и результат', idea: 'Показать пример итогового проекта и прямо указать стартовый уровень.' },
+    { name: 'Сайт', emotion: 'Интерес', thought: '«А что я смогу сделать?»', action: 'Открывает сайт с телефона и изучает программу.', barrier: 'Трудно найти содержание', problem: 'Первый экран занят декором, программа спрятана внизу.', solution: 'Дать быстрый путь к программе', idea: 'Добавить заметную ссылку и короткий обзор учебного проекта.' },
+    { name: 'Сравнение', emotion: 'Сомнение', thought: '«Смогу ли совмещать с учёбой?»', action: 'Сравнивает расписание, формат и объём практики.', barrier: 'Не хватает условий', problem: 'На сайте нет нагрузки в неделю и информации о записях.', solution: 'Ответить на конкретный вопрос', idea: 'Показать расписание, ожидаемую нагрузку и возможность смотреть записи.' },
+    { name: 'Заявка', emotion: 'Раздражение', thought: '«Зачем вам столько данных?»', action: 'Открывает форму записи на бесплатный урок.', barrier: 'Форма требует лишнее', problem: 'До записи нужно заполнить адрес и место работы.', solution: 'Сократить обязательные поля', idea: 'Для приглашения оставить email. Дополнительные вопросы задать позже.' }
+  ];
+
+  function journey(root) {
+    const id = `fl-journey-${++sequence}`;
+    root.innerHTML = `<div class="fl-panel">
+      <div class="fl-journey__intro"><span class="fl-avatar" aria-hidden="true">М</span><div><strong>Марина, студентка-дизайнер</strong><p>Хочет собрать сайт для портфолио. Заходит с телефона между парами.</p></div></div>
+      <div class="fl-journey-steps" role="group" aria-label="Этапы пути клиента">${journeySteps.map((step, i) => `<button type="button" data-journey="${i}" aria-pressed="${i === 0}" aria-controls="${id}"><span>0${i + 1}</span><b>${step.name}</b></button>`).join('')}</div>
+      <div class="fl-emotion" aria-hidden="true"><span>Эмоции<br>на пути</span><svg viewBox="0 0 640 100" preserveAspectRatio="none"><path d="M20 45 C100 45 150 16 220 16 S350 55 420 55 S550 86 620 86" fill="none" stroke="#b6a4df" stroke-width="3" vector-effect="non-scaling-stroke"/>${[45,16,55,86].map((y,i) => `<circle cx="${20+i*200}" cy="${y}" r="6" data-point="${i}"/>`).join('')}</svg></div>
+      <div class="fl-journey-detail" id="${id}" aria-live="polite" aria-atomic="true"></div>
+      <p class="fl-note">Вымышленная персона и условная кривая эмоций. В реальной CJM мысли и барьеры уточняют через интервью, наблюдения и аналитику.</p>
+      <div class="fl-quiz"><h3>Твоя очередь: найди точку трения</h3><p>Марина хочет записаться на бесплатный урок, но бросает форму с десятью обязательными полями. Какую гипотезу проверишь первой?</p>
+        <div class="fl-answers" role="group" aria-label="Выбери гипотезу"><button type="button" data-answer="decoration" aria-pressed="false">Добавить анимацию фона</button><button type="button" data-answer="fields" aria-pressed="false">Сократить обязательные поля</button><button type="button" data-answer="traffic" aria-pressed="false">Увеличить рекламный бюджет</button></div>
+        <p class="fl-feedback" role="status">Выбери вариант — увидишь объяснение.</p>
+      </div>
+    </div>`;
+    function render(active) {
+      const step = journeySteps[active];
+      root.querySelectorAll('[data-journey]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.journey) === active));
+      root.querySelectorAll('[data-point]').forEach(point => point.classList.toggle('is-active', Number(point.dataset.point) === active));
+      const detail = root.querySelector('.fl-journey-detail');
+      detail.innerHTML = `<div><span>Мысль · ${step.emotion}</span><h3>${step.thought}</h3><p>${step.action}</p></div><div><span>Барьер</span><h3>${step.barrier}</h3><p>${step.problem}</p></div><div><span>Гипотеза дизайнера</span><h3>${step.solution}</h3><p>${step.idea}</p></div>`;
+      animate(detail);
+    }
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-journey')) render(Number(button.dataset.journey));
+      if (button.hasAttribute('data-answer')) {
+        root.querySelectorAll('[data-answer]').forEach(answer => answer.setAttribute('aria-pressed', answer === button));
+        const feedback = root.querySelector('.fl-feedback');
+        const correct = button.dataset.answer === 'fields';
+        feedback.dataset.correct = String(correct);
+        feedback.textContent = correct ? 'Верно. Гипотеза связана с наблюдаемым барьером. Сократи поля и проверь долю успешных отправок среди открывших форму; также следи за качеством заявок.' : button.dataset.answer === 'traffic' ? 'Больше трафика не устранит барьер в форме. Сначала проверь, почему посетители не завершают запись. Попробуй ещё раз.' : 'Анимация не объясняет и не упрощает заполнение десяти полей. Начни с барьера, который встретила Марина. Попробуй ещё раз.';
+      }
+    });
+    render(0);
+  }
+
+  const widgets = { aida, simulator, journey };
+  document.querySelectorAll('[data-funnel-widget]').forEach(root => {
+    const init = widgets[root.dataset.funnelWidget];
+    if (init) init(root);
+  });
+})();
+
+</script>
+</body></html>
